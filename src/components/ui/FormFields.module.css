@@ -132,7 +132,9 @@
   width: 100%;
   padding: 12px;
   padding-inline: 14px 44px;
-  background: var(--color-page-bg);
+  /* Transparent black: the page sky stays faintly visible through the field. The border ring is masked, so
+     the floating label can still cut its notch out of it over a see-through fill. */
+  background: hsla(0, 0%, 0%, 0.55);
   border: 1px solid transparent;
   border-radius: var(--field-radius);
   color: var(--color-text-primary);
@@ -143,6 +145,15 @@
     border-color var(--transition-normal),
     box-shadow var(--transition-normal),
     background-color var(--transition-normal);
+}
+
+/* The browser paints autofilled fields in its own colour: keep them in the same dark glass */
+.control:-webkit-autofill,
+.control:-webkit-autofill:hover,
+.control:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  transition: background-color 9999s ease-out 0s;
 }
 
 textarea.control {
