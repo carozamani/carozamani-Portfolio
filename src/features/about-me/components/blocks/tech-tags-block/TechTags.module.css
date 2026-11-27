@@ -10,6 +10,9 @@
   --tag-height: 4rem; /* ارتفاع کارت‌ها کمی بیشتر شد */
   --scroll-column-width: 50%; /* عرض ستون‌ها نصف بخش راست */
   --tag-bg: #050b1a; /* very dark navy, almost black */
+  /* Room kept on each side of a column so a card's side border never sits on the very edge where the
+     column clips (see .scrollColumn) */
+  --column-slack: 4px;
 
   position: relative;
   width: 100%;
@@ -47,15 +50,6 @@
   align-items: flex-start;
 }
 
-/* When the block is one column (title above, tags below) a dashed line under the title separates the two,
-   running the full width of the block. Side by side there is nothing to separate. */
-@media (max-width: 767px) {
-  .leftSection {
-    padding-block-end: 0.75rem;
-    border-block-end: 1px dashed var(--color-border-default);
-  }
-}
-
 @media (min-width: 768px) {
   .leftSection {
     grid-column: span 5;
@@ -70,58 +64,9 @@
 }
 
 /* کلمه‌های بلند عنوان کوچک‌تر می‌شوند تا روی ستون کارت‌ها نیفتند */
-.longWord {
-  font-size: 0.62em;
-}
-
-/* Only when the title sits beside the tags: a white dashed line with an arrowhead at each end sits between
-   the subtitle and the title, running the full width of the column */
-.measure {
-  display: none;
-}
-
 @media (min-width: 768px) {
-  .measure {
-    --arrow-size: 0.75rem;
-    --measure-width: 2px;
-    --measure-color: #fff;
-
-    display: flex;
-    flex: none;
-    align-items: center;
-    width: 100%;
-    height: var(--arrow-size);
-    margin-block: 0.25rem 0.75rem;
-  }
-
-  .measureLine {
-    position: relative;
-    flex: 1;
-    border-block-start: var(--measure-width) dashed var(--measure-color);
-  }
-
-  .measureLine::before,
-  .measureLine::after {
-    content: '';
-    position: absolute;
-    top: calc(var(--measure-width) / -2);
-    width: var(--arrow-size);
-    height: var(--arrow-size);
-    border: 0 solid var(--measure-color);
-    transform: translateY(-50%) rotate(45deg);
-  }
-
-  /* a rotated square's corner is its arrow tip: 0.21 x the side puts the tip on the line's end */
-  .measureLine::before {
-    left: calc(var(--arrow-size) * 0.21);
-    border-left-width: var(--measure-width);
-    border-bottom-width: var(--measure-width);
-  }
-
-  .measureLine::after {
-    right: calc(var(--arrow-size) * 0.21);
-    border-right-width: var(--measure-width);
-    border-top-width: var(--measure-width);
+  .longWord {
+    font-size: 0.62em;
   }
 }
 
@@ -133,20 +78,6 @@
   height: 100%;
   min-height: 0;
   position: relative;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    black 2.5rem,
-    black calc(100% - 2.5rem),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    black 2.5rem,
-    black calc(100% - 2.5rem),
-    transparent 100%
-  );
 }
 
 @media (min-width: 768px) {
@@ -156,13 +87,63 @@
   }
 }
 
-/* ستون اسکرول */
+/* ستون اسکرول.
+   The top and bottom edges of EACH column fade out along a short, eased curve (many stops, not one
+   straight ramp): the fade only takes the outer ~15% on each side, so most of the column stays clear, and
+   the cards melt away softly instead of being cut by a visible band. The fade is on the column itself, not
+   on the whole right section, because the second column starts lower (see .offsetTop): a fade on the
+   section would end above that column's top edge and cards would be cut there with a hard line.
+   The column clips and masks at its own edge, so a card exactly as wide as the column had its side border
+   (and the end of its rounded corners) cut off, especially at fractional widths. The column therefore has
+   a little padding on both sides and the same amount of negative margin: the cards keep exactly the same
+   size and place, and the clip edge sits a few pixels outside them. */
 .scrollColumn {
   flex: 1;
   width: var(--scroll-column-width);
   height: 100%;
   overflow: hidden;
+  box-sizing: border-box;
+  padding-inline: var(--column-slack);
+  margin-inline: calc(var(--column-slack) * -1);
   transition: none; /* حذف transition برای transform */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.05) 2%,
+    rgba(0, 0, 0, 0.15) 4%,
+    rgba(0, 0, 0, 0.35) 6.5%,
+    rgba(0, 0, 0, 0.6) 9%,
+    rgba(0, 0, 0, 0.85) 11.5%,
+    rgba(0, 0, 0, 0.97) 13.5%,
+    #000 15%,
+    #000 85%,
+    rgba(0, 0, 0, 0.97) 86.5%,
+    rgba(0, 0, 0, 0.85) 88.5%,
+    rgba(0, 0, 0, 0.6) 91%,
+    rgba(0, 0, 0, 0.35) 93.5%,
+    rgba(0, 0, 0, 0.15) 96%,
+    rgba(0, 0, 0, 0.05) 98%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.05) 2%,
+    rgba(0, 0, 0, 0.15) 4%,
+    rgba(0, 0, 0, 0.35) 6.5%,
+    rgba(0, 0, 0, 0.6) 9%,
+    rgba(0, 0, 0, 0.85) 11.5%,
+    rgba(0, 0, 0, 0.97) 13.5%,
+    #000 15%,
+    #000 85%,
+    rgba(0, 0, 0, 0.97) 86.5%,
+    rgba(0, 0, 0, 0.85) 88.5%,
+    rgba(0, 0, 0, 0.6) 91%,
+    rgba(0, 0, 0, 0.35) 93.5%,
+    rgba(0, 0, 0, 0.15) 96%,
+    rgba(0, 0, 0, 0.05) 98%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
 
 .scrollTarget {
@@ -256,17 +237,14 @@
   pointer-events: none;
 }
 
+/* The second column sits a little lower than the first. Its height is cut by the same amount, so it still
+   ends where the first one does and the two fade out at the same bottom edge. */
 .offsetTop {
   margin-top: var(--offset-top);
+  height: calc(100% - var(--offset-top));
 }
 
 /* ==================== Media Queries ==================== */
-
-@media (max-width: 767px) {
-  .blockContainer {
-    height: 270px;
-  }
-}
 
 /* in the two-column About grid the card stretches to its row; size containment
    keeps the looping tag list from inflating that row */
@@ -275,22 +253,6 @@
     height: auto;
     min-height: var(--block-height);
     contain: size;
-  }
-}
-
-/* phones: one column that carries every tag, moving in a single direction */
-.narrowOnly {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  .wideOnly {
-    display: none;
-  }
-
-  .narrowOnly {
-    display: block;
-    width: 100%;
   }
 }
 
@@ -325,11 +287,110 @@
   }
 }
 
-/* A darker fill than the shared faint card, and one flat, very faint brand blue for this box's outline instead of the shared card gradient */
+/* A solid black fill (not see-through, so the page's background does not show through the box) instead of
+   the shared faint card, and one flat, faint brand blue for this box's outline instead of the shared card gradient */
 .blockContainer:global(.cardFrame.cardFrameFaint) {
-  background: rgba(0, 0, 0, 0.6);
+  background: #000;
 }
 
 .blockContainer:global(.cardFrame)::after {
-  background: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+  background: color-mix(in srgb, var(--color-secondary) 45%, transparent);
+}
+
+/* Stacked layout (title above, tags below): the tags become two horizontal rows that scroll sideways,
+   the second one in the opposite direction. Side by side they stay two vertical columns. */
+.horizontalOnly {
+  display: none;
+}
+
+.scrollColumn.horizontalRow {
+  flex: none;
+  width: 100%;
+  height: auto;
+  padding-inline: 0;
+  margin-inline: 0;
+  padding-block: 2px;
+  margin-block: -2px;
+  direction: ltr;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.35) 4%,
+    rgba(0, 0, 0, 0.85) 8%,
+    #000 12%,
+    #000 88%,
+    rgba(0, 0, 0, 0.85) 92%,
+    rgba(0, 0, 0, 0.35) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.35) 4%,
+    rgba(0, 0, 0, 0.85) 8%,
+    #000 12%,
+    #000 88%,
+    rgba(0, 0, 0, 0.85) 92%,
+    rgba(0, 0, 0, 0.35) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* the trailing padding makes one third of the row exactly one loop: each card is followed by a gap */
+.horizontalRow .scrollTarget {
+  flex-direction: row;
+  width: max-content;
+  padding-inline-end: 1rem;
+}
+
+/* every card in both rows has exactly the same size */
+.horizontalRow .tagItem {
+  flex: none;
+  width: 11rem;
+  height: var(--tag-height);
+  padding-inline: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .blockContainer {
+    height: auto;
+  }
+
+  .gridContainer {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+
+  .rightSection {
+    height: auto;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .verticalOnly {
+    display: none;
+  }
+
+  .scrollColumn.horizontalOnly {
+    display: block;
+  }
+
+  .leftSection {
+    align-items: center;
+  }
+
+  .leftSection > * {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* the subtitle is not shown on phones, only the title */
+  .leftSection > :first-child:not(h2) {
+    display: none;
+  }
+
+  .leftSection > h2 {
+    margin-block-end: 0;
+  }
 }

@@ -20,11 +20,14 @@ import { useDictionary } from '@/lib/i18n/LocaleProvider';
 interface AutoScrollColumnProps {
   tags: string[];
   reverse?: boolean;
+  horizontal?: boolean;
   offsetClass?: string;
 }
 
 const LOOP_SECONDS = 90;
 const FRICTION = 0.94;
+// The rows move at the same pixel speed whatever the number of cards in them
+const ROW_SPEED_PX = 28;
 // Intrinsic size handed to next/image; the logos are SVG and are drawn at the height set in the CSS
 const LOGO_PX = 64;
 
@@ -57,7 +60,12 @@ const TAG_ICONS: Record<string, LucideIcon> = {
   'سیستم طراحی': Component,
 };
 
-function AutoScrollColumn({ tags, reverse = false, offsetClass = '' }: AutoScrollColumnProps) {
+function AutoScrollColumn({
+  tags,
+  reverse = false,
+  horizontal = false,
+  offsetClass = '',
+}: AutoScrollColumnProps) {
   const infiniteTags = useMemo(() => [...tags, ...tags, ...tags], [tags]);
   const reduceMotion = usePrefersReducedMotion();
   const targetRef = useRef<HTMLDivElement>(null);
@@ -66,7 +74,7 @@ function AutoScrollColumn({ tags, reverse = false, offsetClass = '' }: AutoScrol
   // offset lives in refs: it changes every frame and must not re-render React
   const offset = useRef(0);
   const velocity = useRef(0);
-  const drag = useRef({ active: false, lastY: 0, hovered: false });
+  const drag = useRef({ active: false, lastPos: 0, hovered: false });
 
   useEffect(() => {
     const target = targetRef.current;
@@ -79,16 +87,19 @@ function AutoScrollColumn({ tags, reverse = false, offsetClass = '' }: AutoScrol
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
 
-      const loop = target.scrollHeight / 3;
+      const loop = (horizontal ? target.scrollWidth : target.scrollHeight) / 3;
       if (loop > 0) {
-        const autoSpeed = reduceMotion || drag.current.hovered ? 0 : loop / LOOP_SECONDS;
+        const baseSpeed = horizontal ? ROW_SPEED_PX : loop / LOOP_SECONDS;
+        const autoSpeed = reduceMotion || drag.current.hovered ? 0 : baseSpeed;
         if (!drag.current.active) {
           offset.current += (reverse ? -autoSpeed : autoSpeed) * dt + velocity.current;
           velocity.current *= FRICTION;
           if (Math.abs(velocity.current) < 0.01) velocity.current = 0;
         }
         offset.current = ((offset.current % loop) + loop) % loop;
-        target.style.transform = `translateY(${-offset.current}px)`;
+        target.style.transform = horizontal
+          ? `translateX(${-offset.current}px)`
+          : `translateY(${-offset.current}px)`;
       }
 
       frame = requestAnimationFrame(tick);
@@ -96,23 +107,29 @@ function AutoScrollColumn({ tags, reverse = false, offsetClass = '' }: AutoScrol
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reverse, reduceMotion]);
+  }, [reverse, reduceMotion, horizontal]);
 
-  const isMouse = (event: PointerEvent<HTMLDivElement>) => event.pointerType !== 'touch';
+  // Vertical columns are dragged by mouse only (a touch there scrolls the page). A horizontal row
+  // can be swiped by touch too, because the page never scrolls sideways.
+  const canDrag = (event: PointerEvent<HTMLDivElement>) =>
+    horizontal || event.pointerType !== 'touch';
+
+  const position = (event: PointerEvent<HTMLDivElement>) =>
+    horizontal ? event.clientX : event.clientY;
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isMouse(event)) return;
+    if (!canDrag(event)) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current.active = true;
-    drag.current.lastY = event.clientY;
+    drag.current.lastPos = position(event);
     velocity.current = 0;
     setIsDragging(true);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current.active) return;
-    const delta = event.clientY - drag.current.lastY;
-    drag.current.lastY = event.clientY;
+    const delta = position(event) - drag.current.lastPos;
+    drag.current.lastPos = position(event);
     offset.current -= delta;
     velocity.current = -delta;
   };
@@ -125,7 +142,9 @@ function AutoScrollColumn({ tags, reverse = false, offsetClass = '' }: AutoScrol
 
   return (
     <div
-      className={`${styles.scrollColumn} ${isDragging ? styles.dragging : ''} ${offsetClass}`}
+      className={`${styles.scrollColumn} ${horizontal ? styles.horizontalRow : ''} ${
+        isDragging ? styles.dragging : ''
+      } ${offsetClass}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={endDrag}
@@ -176,7 +195,6 @@ const LONG_WORD_LENGTH = 10;
 
 export default function BlockTechTags() {
   const { about } = useDictionary();
-  const allTags = useMemo(() => [...about.tagsLeft, ...about.tagsRight], [about]);
 
   return (
     <div className={`cardFrame cardFrameFaint ${styles.blockContainer}`}>
@@ -186,14 +204,10 @@ export default function BlockTechTags() {
           <TypographyComponent variant="body2" color="text-secondary" className="mb-2">
             {about.techSubtitle}
           </TypographyComponent>
-          {/* خط‌چین با فلش دو سر، بین ساب‌تایتل و تایتل */}
-          <div className={styles.measure} aria-hidden="true">
-            <span className={styles.measureLine} />
-          </div>
           <TypographyComponent variant="h2" color="text-primary" className="mb-4">
             {about.techTitle.split(' ').map((word, index) => (
               <span key={index}>
-                {index > 0 && ' '}
+                {index > 0 && (word === '&' ? '\u00A0' : ' ')}
                 {word.length >= LONG_WORD_LENGTH ? (
                   <span className={styles.longWord}>{word}</span>
                 ) : (
@@ -204,15 +218,32 @@ export default function BlockTechTags() {
           </TypographyComponent>
         </div>
 
-        {/* ستون راست */}
+        {/* ستون راست: دو ستون عمودی در دسکتاپ، دو ردیف افقی در موبایل */}
         <div className={styles.rightSection}>
-          <AutoScrollColumn tags={about.tagsLeft} offsetClass={styles.wideOnly} />
           <AutoScrollColumn
+            key="column-design"
+            tags={about.tagsLeft}
+            offsetClass={styles.verticalOnly}
+          />
+          <AutoScrollColumn
+            key="column-tech"
             tags={about.tagsRight}
             reverse
-            offsetClass={`${styles.offsetTop} ${styles.wideOnly}`}
+            offsetClass={`${styles.offsetTop} ${styles.verticalOnly}`}
           />
-          <AutoScrollColumn tags={allTags} offsetClass={styles.narrowOnly} />
+          <AutoScrollColumn
+            key="row-design"
+            tags={about.tagsLeft}
+            horizontal
+            offsetClass={styles.horizontalOnly}
+          />
+          <AutoScrollColumn
+            key="row-tech"
+            tags={about.tagsRight}
+            horizontal
+            reverse
+            offsetClass={styles.horizontalOnly}
+          />
         </div>
       </div>
     </div>
