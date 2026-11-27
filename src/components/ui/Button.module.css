@@ -13,7 +13,7 @@
   padding: var(--button-padding-y) var(--button-padding-x);
   border-radius: var(--button-radius);
 
-  background: var(--color-glass-button);
+  background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(90px);
   border: var(--card-border-md);
   box-shadow: 0 0 5px var(--drop-shadow); /* px باقی موند */
