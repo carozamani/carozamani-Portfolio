@@ -19,16 +19,18 @@
   gap: 64px;
   padding: 64px;
   border-radius: var(--radius-card);
-  background: linear-gradient(
-    45deg,
-    rgba(0, 38, 255, 0.171),
-    hsla(0, 0%, 100%, 0.048),
-    hsla(0, 0%, 100%, 0.048),
-    hsla(0, 0%, 100%, 0.021),
-    transparent,
-    transparent,
-    transparent
-  );
+  background:
+    linear-gradient(
+      45deg,
+      rgba(0, 38, 255, 0.171),
+      hsla(0, 0%, 100%, 0.048),
+      hsla(0, 0%, 100%, 0.048),
+      hsla(0, 0%, 100%, 0.021),
+      transparent,
+      transparent,
+      transparent
+    ),
+    rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(6px);
   border: var(--card-border-default);
   box-shadow: var(--shadow-glow-sm);
@@ -41,8 +43,13 @@
   pointer-events: none;
   background-image: var(--grid-pattern-subtle);
   background-size: 90px 90px;
-  mask-image: linear-gradient(to right, white, white);
-  -webkit-mask-image: linear-gradient(to right, white, white);
+  mask-image: linear-gradient(to top right, #000 0%, rgba(0, 0, 0, 0.55) 35%, transparent 80%);
+  -webkit-mask-image: linear-gradient(
+    to top right,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 35%,
+    transparent 80%
+  );
   opacity: 0.6;
 }
 
@@ -332,13 +339,6 @@
 
   .metaRow {
     justify-content: flex-start;
-  }
-}
-
-@media (max-width: 600px) {
-  .gridPattern {
-    background-size: 50px 50px;
-    opacity: 0.4;
   }
 }
 
