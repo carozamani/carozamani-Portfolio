@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRef, type ChangeEvent, type CSSProperties } from 'react';
 import {
   FiShuffle,
@@ -36,7 +37,11 @@ const formatTime = (seconds: number) => {
 
 const fill = (percent: number) => ({ '--fill': `${percent}%` }) as CSSProperties;
 
-/** Compact global dock player — sticky to the bottom of every page. */
+/**
+ * Compact global dock player — sticky to the bottom of every page.
+ * The artwork and title box is a link to the episode's own page. On phones only the previous, play
+ * and next buttons are shown, large and spaced apart so a touch cannot hit the wrong one.
+ */
 export function PodcastPlayer() {
   const { player: t } = useDictionary();
   const {
@@ -65,6 +70,7 @@ export function PodcastPlayer() {
 
   const muted = volume === 0;
   const VolumeIcon = muted ? FiVolumeX : volume < 0.45 ? FiVolume1 : FiVolume2;
+  const episodeHref = activeCard.href ?? `/podcasts/${activeCard.id}`;
 
   const onSeek = (event: ChangeEvent<HTMLInputElement>) => {
     seek(Number(event.target.value));
@@ -110,7 +116,7 @@ export function PodcastPlayer() {
           style={fill(duration ? (currentTime / duration) * 100 : 0)}
         />
 
-        <div className={styles.meta}>
+        <Link href={episodeHref} className={styles.meta}>
           <div className={styles.artwork}>
             {activeCard.image ? (
               <Image
@@ -133,7 +139,7 @@ export function PodcastPlayer() {
               {unavailable ? t.unavailable : `${formatTime(currentTime)} / ${formatTime(duration)}`}
             </span>
           </div>
-        </div>
+        </Link>
 
         <div className={styles.controls}>
           <div className={styles.secondary} role="group">

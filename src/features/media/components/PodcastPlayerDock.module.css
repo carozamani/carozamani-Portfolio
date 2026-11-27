@@ -18,3 +18,21 @@
   backdrop-filter: blur(14px);
   border-top: 1px solid hsla(0, 0%, 100%, 0.1);
 }
+
+/* Phones: the mini player fills the screen from the left edge to the right edge and sits flush on the
+   bottom edge, with square corners and no margin on any side. The home-indicator inset is padding
+   inside the card (not on the dock), so the card's own background runs all the way to the bottom. */
+@media (max-width: 700px) {
+  .dock {
+    padding: 0;
+  }
+
+  .surface {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: hsla(233, 30%, 7%, 0.96);
+    border: 0;
+    border-top: 1px solid hsla(0, 0%, 100%, 0.12);
+    border-radius: 0;
+    box-shadow: 0 -6px 24px hsla(0, 0%, 0%, 0.5);
+  }
+}
