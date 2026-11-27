@@ -41,18 +41,20 @@
   grid-column: 1 / -1;
 }
 
-/* resume button sits directly under the About Me card on phones */
-.block1 {
-  order: 1;
-}
-.block3 {
-  order: 2;
-}
-.block2 {
-  order: 3;
-}
-.block4 {
-  order: 4;
+/* on phones the resume button is the topmost box, above the About Me card */
+@media (max-width: 39.99rem) {
+  .block3 {
+    order: 1;
+  }
+  .block1 {
+    order: 2;
+  }
+  .block2 {
+    order: 3;
+  }
+  .block4 {
+    order: 4;
+  }
 }
 
 /* =========================
