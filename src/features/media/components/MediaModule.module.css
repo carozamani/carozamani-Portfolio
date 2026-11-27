@@ -65,3 +65,24 @@
 .viewMore {
   margin-top: 0.25rem;
 }
+
+/* Phones: the section is narrow, so the ellipse would leave only a thin band of grid and glow. Both cover
+   the whole section instead of fading out towards the edges, and the grid is fainter than on desktop. */
+@media (max-width: 768px) {
+  .gridBackground {
+    background-image:
+      linear-gradient(hsla(0, 0%, 100%, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, hsla(0, 0%, 100%, 0.035) 1px, transparent 1px);
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .glowEffect {
+    background: radial-gradient(
+      ellipse 130% 110% at 50% 50%,
+      var(--color-bg-canvas-alt) 0%,
+      hsla(214, 100%, 50%, 0.12) 60%,
+      hsla(214, 100%, 50%, 0.1) 100%
+    );
+  }
+}
