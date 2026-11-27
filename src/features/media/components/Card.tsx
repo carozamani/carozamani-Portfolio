@@ -96,7 +96,6 @@ export default function Card({
         </Link>
         {ImageBlock}
         {active && <div className={styles.glowOverlay} />}
-        <div className={styles.beforeLayer} />
       </div>
     );
   }
@@ -106,7 +105,6 @@ export default function Card({
       {TextBlock}
       {ImageBlock}
       {isPodcast && active && <div className={styles.glowOverlay} />}
-      <div className={styles.beforeLayer} />
     </>
   );
 

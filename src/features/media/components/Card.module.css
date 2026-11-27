@@ -10,12 +10,69 @@
   cursor: pointer;
   overflow: hidden;
   transition: all 0.5s;
-  background-color: rgba(18, 18, 24, 0.55);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border: var(--card-border-md);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012) 42%),
+    rgb(9, 12, 22);
   box-shadow: 0 0 5px var(--drop-shadow);
   width: 100%;
+}
+
+/* The gradient outline: a 1px ring cut out of a gradient, the same one the testimonial cards wear */
+.cardLink::before,
+.cardDiv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--color-primary) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color-secondary) 42%, transparent) 34%,
+    color-mix(in srgb, var(--color-secondary) 14%, transparent) 64%,
+    color-mix(in srgb, var(--color-secondary) 46%, transparent) 100%
+  );
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Glow in two corners */
+.cardLink::after,
+.cardDiv::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      90% 70% at 0% 0%,
+      color-mix(in srgb, var(--color-secondary) 30%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 60% at 100% 100%,
+      color-mix(in srgb, var(--color-primary) 13%, transparent),
+      transparent 66%
+    );
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.cardLink:dir(rtl)::after,
+.cardDiv:dir(rtl)::after {
+  transform: scaleX(-1);
 }
 
 .cardShell {
@@ -38,23 +95,11 @@
   transform: scale(1.02);
 }
 
-.beforeLayer {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-card);
-  border: 1px solid transparent; /* px باقی موند */
-  background: linear-gradient(to bottom right, rgba(0, 68, 255, 0.2), rgba(0, 85, 119, 0.2));
-  opacity: 0.4;
-  filter: blur(1rem);
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
-
-.cardLink:hover .beforeLayer,
-.cardDiv:hover .beforeLayer,
-.cardShell:hover .beforeLayer {
-  opacity: 0.6;
+.cardLink:hover::before,
+.cardDiv:hover::before,
+.cardLink:hover::after,
+.cardDiv:hover::after {
+  opacity: 1;
 }
 
 .textSection {
@@ -94,6 +139,7 @@
 /* تصویر مشترک */
 .imageContainer {
   position: relative;
+  z-index: 1;
   width: 5rem;
   height: 5rem;
   flex-shrink: 0;
