@@ -25,6 +25,7 @@ export function TestimonialCard({ testimonial, locale, repeated = false }: Testi
   return (
     <li className={styles.slide} dir={localeDirection[locale]} aria-hidden={repeated || undefined}>
       <figure className={styles.card}>
+        <span className={styles.gridPattern} aria-hidden="true" />
         <span className={styles.rim} aria-hidden="true" />
         <span className={styles.mark} aria-hidden="true" />
         <blockquote className={styles.quote}>

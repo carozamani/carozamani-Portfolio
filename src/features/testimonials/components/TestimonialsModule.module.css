@@ -8,7 +8,6 @@
   --card-radius: 1.5rem;
   --card-pad: clamp(1.25rem, 4vw, 1.75rem);
   --card-gap: 1rem;
-  --card-fill: rgba(9, 12, 22, 0.74);
   --mark-height: 1.5rem;
   --avatar-size: 3rem;
   --name-size: var(--font-size-body1);
@@ -53,6 +52,8 @@
   user-select: none;
 }
 
+/* The slide itself is never faded: the cards beside the middle one are dimmed through their contents and
+   a denser fill, so they stay solid instead of letting the sky show through. */
 .slide {
   --focus: 0;
 
@@ -62,13 +63,15 @@
   scroll-snap-align: center;
   scroll-snap-stop: always;
   transform: scale(calc(0.8 + var(--focus) * 0.2));
-  opacity: calc(0.45 + var(--focus) * 0.55);
   /* A hint here would put the slide on its own layer and stop the card's backdrop blur from seeing the sky */
   will-change: auto;
 }
 
 /* Every card is the same height: the words are cut after --quote-lines lines, so the row never jumps. */
 .card {
+  /* Sheer in the middle, almost solid a card away */
+  --card-fill-alpha: calc(0.5 + (1 - var(--focus)) * 0.45);
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -84,11 +87,21 @@
   border-radius: var(--card-radius);
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012) 42%),
-    var(--card-fill);
+    rgba(9, 12, 22, var(--card-fill-alpha));
   backdrop-filter: blur(24px);
   box-shadow:
     0 1.25rem 2.5rem -1.5rem rgba(0, 0, 0, 0.7),
     inset 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* The same grid the other cards wear (about-me, contact), drawn under the words and the glow */
+.gridPattern {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grid-pattern-card);
+  background-size: 90px 90px;
+  opacity: calc(0.3 + var(--focus) * 0.3);
+  pointer-events: none;
 }
 
 /* The gradient outline: a 1px ring cut out of a gradient, brighter as the card nears the middle */
@@ -157,12 +170,13 @@
   pointer-events: none;
 }
 
-/* The words sit above the glow */
+/* The words sit above the glow, and dim as the card moves away from the middle */
 .mark,
 .quote,
 .author {
   position: relative;
   z-index: 1;
+  opacity: calc(0.45 + var(--focus) * 0.55);
 }
 
 .mark {
@@ -227,6 +241,7 @@
   );
 }
 
+/* The ring around the photo stays solid, so the card fill does not show the grid through it */
 .avatar {
   display: grid;
   flex: none;
@@ -241,7 +256,7 @@
     #070b18
   );
   box-shadow:
-    0 0 0 2px var(--card-fill),
+    0 0 0 2px #090c16,
     0 0 0 3px color-mix(in srgb, var(--color-primary) 65%, transparent);
   font-family: var(--font-outfit), system-ui, sans-serif;
   font-size: 1.125rem;
@@ -298,4 +313,18 @@
 .slide[dir='rtl'] .role {
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* Phones: a narrower card, so the ones beside it show at its edges, with tighter corners */
+@media (max-width: 40rem) {
+  .section {
+    --card-width: min(40rem, 62vw);
+    --card-radius: 1rem;
+    --card-pad: 1rem;
+    --card-gap: 0.75rem;
+    --mark-height: 1.25rem;
+    --avatar-size: 2.5rem;
+    --quote-size: 0.875rem;
+    --quote-lines: 4;
+  }
 }
