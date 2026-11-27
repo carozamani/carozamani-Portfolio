@@ -12,6 +12,8 @@
   gap: 1.25rem;
 }
 
+/* The one surface of the page: solid black, square, no border. It is the same fill the podcast page uses
+   for its text, its player controls and its suggestions, so every black box on both pages matches. */
 .textPanel {
   display: flex;
   flex-direction: column;
@@ -20,7 +22,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: clamp(1rem, 2.5vw, 1.75rem);
-  background: hsla(0, 0%, 0%, 0.68);
+  background: #000;
 }
 
 .back {
@@ -72,13 +74,12 @@
   width: 100%;
 }
 
-/* The text itself sits on a translucent glass panel */
+/* The text sits straight on the page's black surface: this wrapper adds no box of its own (it used to be a
+   rounded, bordered, translucent glass panel inside the black one, which made two different blacks) */
 .panel {
   width: 100%;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border-radius: 1.25rem;
-  background: hsla(0, 0%, 0%, 0.42);
-  border: 1px solid hsla(0, 0%, 100%, 0.07);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
