@@ -423,3 +423,38 @@
     }
   }
 }
+
+/* Phones: a fainter grid than on desktop, but still readable, and its visible area is a wide, soft
+   ellipse around the profile: the lines are strongest around the ring and thin out gradually towards the
+   edges and corners instead of vanishing before them. Only the line colour and the mask change: the
+   grid's own opacity is driven by scroll. */
+@media (max-width: 768px) {
+  .gridOverlay {
+    --hero-grid-line: hsla(0, 0%, 100%, 0.1);
+    --glow-radius-x: 340px;
+    --glow-radius-y: 480px;
+    --glow-mask: radial-gradient(
+      ellipse var(--glow-radius-x) var(--glow-radius-y) at var(--glow-x) var(--glow-y),
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(255, 255, 255, 0.22) 82%,
+      transparent 100%
+    );
+  }
+}
+
+/* Tablets: the same soft treatment as on phones, with a bigger ellipse to match the wider screen. */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .gridOverlay {
+    --hero-grid-line: hsla(0, 0%, 100%, 0.1);
+    --glow-radius-x: 560px;
+    --glow-radius-y: 540px;
+    --glow-mask: radial-gradient(
+      ellipse var(--glow-radius-x) var(--glow-radius-y) at var(--glow-x) var(--glow-y),
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(255, 255, 255, 0.22) 82%,
+      transparent 100%
+    );
+  }
+}
