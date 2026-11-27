@@ -11,6 +11,8 @@ import {
 export type BlastEngine = {
   /** Resolves once the whole screen is black. */
   cover: (origin: Point) => Promise<void>;
+  /** Paints the screen black at once, with no spread: for a page that opens already covered. */
+  hold: (origin: Point) => void;
   /** Resolves once the black has cleared again. */
   reveal: () => Promise<void>;
   destroy: () => void;
@@ -51,7 +53,8 @@ const edgeAmp = (progress: number, strength: number) => strength * (1 - progress
 
 /**
  * The page transition: black spreads from the click point until it covers the screen, the route
- * changes underneath, then the black is eaten away from the same point to show the new page.
+ * changes underneath, then the black runs the same way back: its front leaves the edges of the
+ * screen and shrinks into the click point, uncovering the new page as it goes.
  * Nothing else is drawn: no sparks, fragments or light.
  */
 export function createBlastEngine(canvas: HTMLCanvasElement): BlastEngine | null {
@@ -107,8 +110,7 @@ export function createBlastEngine(canvas: HTMLCanvasElement): BlastEngine | null
 
   /**
    * Fills the blast front solid and then feathers its outer side with the translucent strokes, so
-   * the edge dissolves instead of ending on a line. Uses whatever composite operation is set: black
-   * on source-over when covering, an eraser on destination-out when revealing.
+   * the edge dissolves instead of ending on a line.
    */
   const paintSoftFront = (radius: number, amp: number, time: number) => {
     traceEdge(ctx, shape, origin, radius, amp, time);
@@ -139,13 +141,18 @@ export function createBlastEngine(canvas: HTMLCanvasElement): BlastEngine | null
     paintSoftFront(coverRadius(elapsed), edgeAmp(progress, 0.16), elapsed / 1000);
   };
 
+  // The cover run backwards: the front starts where the cover ended (past the farthest corner) and
+  // shrinks into the click point. Its edge is calm at first and turns ragged as it closes, the
+  // mirror of the cover, and its wobble runs backwards in time
   const drawReveal = (elapsed: number) => {
     const progress = clamp01(elapsed / REVEAL_MS);
-    paintBlack();
-    // Punch a feathered hole out of the black: the new page shows through where the front has passed
-    ctx.globalCompositeOperation = 'destination-out';
-    paintSoftFront(radiusEnd * easeInOutCubic(progress), edgeAmp(progress, 0.13), elapsed / 1000);
     resetPaint();
+    ctx.clearRect(0, 0, width, height);
+    paintSoftFront(
+      radiusEnd * (1 - easeInOutCubic(progress)),
+      edgeAmp(1 - progress, 0.16),
+      (REVEAL_MS - elapsed) / 1000,
+    );
   };
 
   const drawFade = (alpha: number) => {
@@ -229,6 +236,17 @@ export function createBlastEngine(canvas: HTMLCanvasElement): BlastEngine | null
       ensureLoop();
     });
 
+  const hold: BlastEngine['hold'] = (point) => {
+    abortRun();
+    origin = point;
+    variant = reducedMotion.matches ? 'fade' : 'blast';
+    canvas.dataset.active = 'true';
+    measure();
+    shape = createEdgeShape(createRng((Math.random() * 2 ** 32) >>> 0));
+    paintBlack();
+    mode = 'covered';
+  };
+
   const reveal: BlastEngine['reveal'] = () =>
     new Promise<void>((resolve) => {
       if (mode !== 'covered') {
@@ -261,5 +279,5 @@ export function createBlastEngine(canvas: HTMLCanvasElement): BlastEngine | null
     canvas.dataset.active = 'false';
   };
 
-  return { cover, reveal, destroy };
+  return { cover, hold, reveal, destroy };
 }

@@ -15,6 +15,42 @@
   pointer-events: auto;
 }
 
+/* The first visit: the server renders the screen already black, so the page is never seen before the
+   opening. The engine takes over on hydration and clears `data-boot`. If scripts never run, the
+   black lets go of the page by itself after a few seconds rather than stranding the visitor. */
+.canvas[data-boot='true'] {
+  background: #000;
+  animation: boot-release 1ms linear 6s forwards;
+}
+
+.logo[data-boot='true'] {
+  animation: boot-release-logo 1ms linear 6s forwards;
+}
+
+/* A refresh: a small script in the page sets `data-nav="reload"` on <html> before anything is painted.
+   The page is then shown as it is, with no black and no logo, and the engine blasts it to black
+   itself, so a refresh plays the whole run: the black spreads and then runs back. */
+:global(html[data-nav='reload']) .canvas[data-boot='true'] {
+  background: transparent;
+}
+
+:global(html[data-nav='reload']) .logo[data-boot='true'] {
+  opacity: 0;
+}
+
+@keyframes boot-release {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes boot-release-logo {
+  to {
+    opacity: 0;
+  }
+}
+
 /* The logo that holds the black screen while the next page loads. Small on purpose: a mark, not a
    splash. It starts fading in the moment a link is clicked and reaches full opacity after
    --logo-fade-ms (set inline from the blast's own COVER_MS), so it is never visible until the

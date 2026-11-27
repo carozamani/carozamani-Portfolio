@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { COVER_MS, createBlastEngine } from '@/lib/transition/blastEngine';
 import type { Point } from '@/lib/transition/blastMath';
@@ -14,10 +14,18 @@ import styles from './PageTransition.module.css';
 // visitor behind a black screen
 const NAVIGATION_TIMEOUT_MS = 4000;
 const PAINT_FALLBACK_MS = 120;
+// The first visit holds the black at least this long, so the logo is seen rather than flashed
+const BOOT_MIN_HOLD_MS = 350;
+// Where the opening retreats to when no header logo is on screen: the top-left corner
+const CORNER_ORIGIN: Point = { x: 56, y: 44 };
 
 // The brand mark, filled with the brand colour: the SVG itself is not recolourable, so it is used as a
 // mask over a solid colour instead
 const LOGO_MASK = 'url(/image/LogoMark.svg)';
+
+// Runs while the page is still being parsed, before the black screen can be painted: a refresh is
+// marked on <html> so the stylesheet can show the page instead of the black (see `data-nav`)
+const RELOAD_FLAG_SCRIPT = `try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')document.documentElement.dataset.nav='reload'}catch(e){}`;
 
 // What the black screen is waiting for: `isDone` is checked whenever the route or the language changes
 type Arrival = { isDone: () => boolean; resolve: () => void };
@@ -34,6 +42,21 @@ const nextPaint = () =>
     );
   });
 
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+// The page is ready once it and its fonts have loaded, or after the same timeout a navigation gets
+const whenPageReady = () =>
+  new Promise<void>((resolve) => {
+    const timer = window.setTimeout(resolve, NAVIGATION_TIMEOUT_MS);
+    const done = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const afterLoad = () => void document.fonts.ready.then(done, done);
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad, { once: true });
+  });
+
 // A keyboard activation reports detail 0 and no pointer position, so the blast starts at the element
 const clickOrigin = (event: MouseEvent, element: Element): Point => {
   if (event.detail > 0) return { x: event.clientX, y: event.clientY };
@@ -41,10 +64,29 @@ const clickOrigin = (event: MouseEvent, element: Element): Point => {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 };
 
+// The header logo the black retreats into: the leftmost logo link that is on screen (the compact
+// menu on phones has its own, the desktop header's sits at the top-left; it holds the bare mark on
+// tablets and the wordmark from lg), or the top-left corner
+const logoOrigin = (): Point => {
+  const rect = Array.from(document.querySelectorAll<HTMLElement>('[data-site-chrome] a[href="/"]'))
+    .map((element) => element.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0)
+    .sort((a, b) => a.left - b.left)[0];
+  if (!rect) return CORNER_ORIGIN;
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+};
+
 /**
  * Plays the blast on every internal link that changes page, and on a language switch: the screen is
  * blown to black from the click point, the route (or the language) changes underneath, then the black
- * is burned away to reveal the new page.
+ * runs back and shrinks into the header logo (the mark, or the wordmark where the header shows it)
+ * to reveal the new page. The retreat always lands on the logo, wherever the click was, the same way
+ * the opening does.
+ * The first visit opens already black, with the logo up, and plays that same retreat once the page
+ * has loaded, shrinking into the header logo at the top-left of the screen. The server renders that
+ * black (`data-boot`) so the page is never seen before it. A refresh plays nothing: the page is shown
+ * as it is (the stylesheet lifts the server's black on `data-nav="reload"`). The admin area has no
+ * opening.
  * A small logo in the brand colour, with the "carozamani" wordmark under it in that same colour, is in
  * the middle of the screen from the first frame: it fades up
  * over the same `COVER_MS` the blast takes to spread, so it reaches full opacity exactly when the
@@ -57,6 +99,7 @@ export function PageTransition() {
   const router = useRouter();
   const pathname = usePathname();
   const { locale } = useLocale();
+  const [boot] = useState(() => !pathname.startsWith('/admin'));
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const latestRef = useRef({ pathname, locale });
@@ -71,15 +114,28 @@ export function PageTransition() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const engine = canvas ? createBlastEngine(canvas) : null;
-    if (!engine) return;
-
-    let busy = false;
-    // Where the last click landed: a language switch starts its blast from the button that was pressed
-    let lastOrigin: Point | null = null;
 
     const showLogo = (visible: boolean) => {
       if (logoRef.current) logoRef.current.dataset.visible = String(visible);
     };
+
+    // Hands the server-rendered black over to the engine (or removes it when there is no engine)
+    const endBoot = () => {
+      if (canvas) canvas.dataset.boot = 'false';
+      if (logoRef.current) logoRef.current.dataset.boot = 'false';
+    };
+
+    if (!engine) {
+      endBoot();
+      if (canvas) canvas.dataset.active = 'false';
+      showLogo(false);
+      return;
+    }
+
+    let busy = false;
+    let disposed = false;
+    // Where the last click landed: a language switch starts its blast from the button that was pressed
+    let lastOrigin: Point | null = null;
 
     const waitForArrival = (isDone: () => boolean) =>
       new Promise<void>((resolve) => {
@@ -105,6 +161,10 @@ export function PageTransition() {
         change();
         await arrival;
         await nextPaint();
+        // The black retreats into the header logo, not back into the click point. The header is
+        // measured now, with the new page in place (it may have changed with the route or the
+        // language); the screen is fully black, so moving the point shows nothing
+        if (!disposed) engine.hold(logoOrigin());
       } finally {
         // It starts leaving as the black starts to clear, well before the front reaches the middle
         showLogo(false);
@@ -112,6 +172,39 @@ export function PageTransition() {
         busy = false;
       }
     };
+
+    // Opening the page. A first visit is already black (rendered by the server), so there is no
+    // cover, only the retreat into the header logo once the page is ready. A refresh plays nothing
+    // at all: the page is already visible, so the server's black is just handed back
+    const open = async () => {
+      if (document.documentElement.dataset.nav === 'reload') {
+        showLogo(false);
+        endBoot();
+        canvas!.dataset.active = 'false';
+        return;
+      }
+
+      busy = true;
+      try {
+        // Already on in the server's markup; set again for a remount, which would have switched it off
+        showLogo(true);
+        engine.hold(logoOrigin());
+        endBoot();
+        await Promise.all([whenPageReady(), wait(BOOT_MIN_HOLD_MS)]);
+        await nextPaint();
+        // The header may have settled (fonts, layout) while the page was black, so the point the
+        // black retreats into is measured again now. The screen is black, so nothing shows
+        if (!disposed) engine.hold(logoOrigin());
+      } finally {
+        if (!disposed) {
+          showLogo(false);
+          await engine.reveal();
+        }
+        busy = false;
+      }
+    };
+    if (boot) void open();
+    else endBoot();
 
     // Capture phase on window: this runs before Next's <Link> handler, which skips any click that
     // is already default-prevented, while other onClick handlers on the link still fire
@@ -161,21 +254,31 @@ export function PageTransition() {
 
     window.addEventListener('click', onClick, true);
     return () => {
+      disposed = true;
       window.removeEventListener('click', onClick, true);
       unregister();
       arrivalRef.current = null;
       showLogo(false);
       engine.destroy();
     };
-  }, [router]);
+  }, [router, boot]);
 
   return (
     <>
-      <canvas ref={canvasRef} className={styles.canvas} data-active="false" aria-hidden="true" />
+      {/* A fixed, trusted string with no input from users or data: it has to run before first paint */}
+      <script dangerouslySetInnerHTML={{ __html: RELOAD_FLAG_SCRIPT }} />
+      <canvas
+        ref={canvasRef}
+        className={styles.canvas}
+        data-active={String(boot)}
+        data-boot={String(boot)}
+        aria-hidden="true"
+      />
       <div
         ref={logoRef}
         className={styles.logo}
-        data-visible="false"
+        data-visible={String(boot)}
+        data-boot={String(boot)}
         aria-hidden="true"
         style={{ '--logo-fade-ms': `${COVER_MS}ms` } as React.CSSProperties}
       >
