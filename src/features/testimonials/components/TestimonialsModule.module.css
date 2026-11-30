@@ -94,13 +94,14 @@
     inset 0 1px rgba(255, 255, 255, 0.05);
 }
 
-/* The same grid the other cards wear (about-me, contact), drawn under the words and the glow */
+/* The same grid the other cards wear (about-me, contact), drawn under the words and the glow. Kept very
+   faint here so it only hints at a texture behind the words. */
 .gridPattern {
   position: absolute;
   inset: 0;
   background-image: var(--grid-pattern-card);
   background-size: 90px 90px;
-  opacity: calc(0.3 + var(--focus) * 0.3);
+  opacity: calc(0.08 + var(--focus) * 0.1);
   pointer-events: none;
 }
 
@@ -127,23 +128,17 @@
   -webkit-mask-composite: xor;
 }
 
-/* Glow in two corners, stronger in the middle card */
+/* Glow in the top corner only, stronger in the middle card (the bottom corner glow was removed) */
 .card::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(
-      90% 70% at 0% 0%,
-      color-mix(in srgb, var(--color-secondary) 30%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      70% 60% at 100% 100%,
-      color-mix(in srgb, var(--color-primary) 13%, transparent),
-      transparent 66%
-    );
+  background: radial-gradient(
+    90% 70% at 0% 0%,
+    color-mix(in srgb, var(--color-secondary) 30%, transparent),
+    transparent 62%
+  );
   opacity: calc(0.3 + var(--focus) * 0.7);
   pointer-events: none;
 }

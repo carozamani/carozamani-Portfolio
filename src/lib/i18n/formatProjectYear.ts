@@ -1,15 +1,9 @@
 import type { Locale } from './config';
-
-const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+import { toEnglishDigits, toPersianDigits } from './numerals';
 
 function parseYear(raw: string): number | null {
-  const normalized = raw.replace(/[۰-۹]/g, (digit) => String(PERSIAN_DIGITS.indexOf(digit)));
-  const year = Number.parseInt(normalized, 10);
+  const year = Number.parseInt(toEnglishDigits(raw), 10);
   return Number.isFinite(year) ? year : null;
-}
-
-function toPersianDigits(value: string): string {
-  return value.replace(/\d/g, (digit) => PERSIAN_DIGITS[Number(digit)] ?? digit);
 }
 
 /** Mid-year Gregorian date → Jalali year via Intl (after Nowruz). */

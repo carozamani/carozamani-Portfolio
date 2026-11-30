@@ -53,23 +53,6 @@
   opacity: 0.6;
 }
 
-.spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    28rem circle at var(--mx, 50%) var(--my, 0%),
-    hsla(212, 100%, 55%, 0.16),
-    transparent 60%
-  );
-  opacity: 0;
-  transition: opacity var(--transition-slow);
-}
-
-.card:hover .spotlight {
-  opacity: 1;
-}
-
 .info,
 .formColumn {
   position: relative;
@@ -278,10 +261,6 @@
   .successCheck {
     animation: none;
     stroke-dashoffset: 0;
-  }
-
-  .spotlight {
-    display: none;
   }
 }
 

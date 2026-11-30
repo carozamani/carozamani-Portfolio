@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { runTransition } from '@/lib/transition/transitionBus';
 import { LOCALE_COOKIE, type Locale } from './config';
 import type { Dictionary } from './dictionaries';
+import { toPersianDigits } from './numerals';
 
 type LocaleContextValue = {
   locale: Locale;
@@ -85,6 +86,18 @@ export function useLocale() {
 
 export const useDictionary = () => useLocale().dict;
 
-/** Replaces `{key}` placeholders in a dictionary string. */
-export const format = (template: string, values: Record<string, string | number>) =>
-  template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
+const ARABIC_SCRIPT = /[\u0600-\u06FF]/;
+const ONLY_DIGITS = /^\d+$/;
+
+/**
+ * Replaces `{key}` placeholders in a dictionary string. In a Persian template, numbers (and text that is
+ * only digits) go in as Persian digits, so no caller has to remember to convert them.
+ */
+export const format = (template: string, values: Record<string, string | number>) => {
+  const persian = ARABIC_SCRIPT.test(template);
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const value = values[key] ?? '';
+    const isNumber = typeof value === 'number' || ONLY_DIGITS.test(value);
+    return persian && isNumber ? toPersianDigits(value) : String(value);
+  });
+};

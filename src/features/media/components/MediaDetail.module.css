@@ -6,7 +6,6 @@
   display: grid;
   grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
   grid-template-areas:
-    'sidebar intro'
     'sidebar textHeading'
     'sidebar content';
   column-gap: clamp(1.5rem, 4vw, 3rem);
@@ -29,16 +28,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-
-.intro {
-  grid-area: intro;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  min-width: 0;
-  padding-block-end: clamp(1rem, 2.5vw, 1.75rem);
 }
 
 /* The heading panel and the text panel (.content) are stacked with no gap and wear the same solid black
@@ -81,6 +70,23 @@
   padding-block-start: 0;
 }
 
+/* The black boxes have rounded corners. The heading panel and the text panel are one box, so when the
+   text follows the heading, the heading keeps only its top corners and the text only its bottom ones. */
+.textHeading,
+.content {
+  border-radius: var(--radius-card);
+}
+
+.layout:has(.content.textPanel) .textHeading {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.content.textPanel {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .cover {
   position: relative;
   width: 100%;
@@ -108,6 +114,7 @@
 .sidebarTransport {
   justify-content: center;
   padding: 0.75rem;
+  border-radius: var(--radius-card);
   background: #000;
 }
 
@@ -184,26 +191,34 @@
   vertical-align: -0.5em;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  transition: color var(--transition-normal);
-}
-
-.back:hover {
-  color: var(--color-text-primary);
-}
-
 .meta {
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
+}
+
+/* The date line and the breadcrumb share one row at the top of the heading box. The breadcrumb is always on
+   the physical left: first in a left-to-right page, last in a right-to-left one, where the date line
+   starts on the right. Its auto margin keeps it on the left even when there is no date line. */
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.crumbs {
+  order: -1;
+  margin-right: auto;
+}
+
+:global(html[dir='rtl']) .crumbs {
+  order: 0;
 }
 
 .title {
@@ -232,17 +247,6 @@
     justify-items: center;
     align-items: center;
     gap: 0;
-  }
-
-  /* The back link, the date line, the cover and the player controls are full width on phones, the same
-     width as the text panel below them */
-  .intro {
-    order: 1;
-    width: 100%;
-    align-items: flex-start;
-    text-align: start;
-    padding-block-end: 0;
-    margin-block-end: clamp(1.5rem, 4vw, 3rem);
   }
 
   .textHeading {
@@ -297,6 +301,14 @@
     width: 100vw;
     max-width: 100vw;
     box-sizing: border-box;
+  }
+
+  .metaRow {
+    justify-content: center;
+  }
+
+  .crumbs {
+    margin-right: 0;
   }
 
   .body,

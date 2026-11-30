@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CardProps } from '@/types/card';
 import { useDictionary } from '@/lib/i18n/LocaleProvider';
-import styles from './PodcastSuggestions.module.css';
+import styles from './MediaSuggestions.module.css';
 
 type Props = {
   episodes: CardProps[];

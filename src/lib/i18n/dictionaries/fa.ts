@@ -117,7 +117,10 @@ export const fa: Dictionary = {
       title: 'مقالات',
       description: 'مقاله‌هایی کاربردی درباره‌ی تجربه کاربری، رابط کاربری و سیستم‌های طراحی.',
       viewMore: 'مشاهده‌ی همه‌ی مقالات',
+      about: 'درباره این مقاله',
+      suggested: 'مقاله‌های پیشنهادی',
     },
+    breadcrumb: 'مسیر صفحه',
     sections: 'بخش‌های این صفحه',
     listeners: '{n} هزار',
     items: {

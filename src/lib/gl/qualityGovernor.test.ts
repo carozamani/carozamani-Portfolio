@@ -87,9 +87,37 @@ describe('createQualityGovernor', () => {
     expect(feed(governor, 500, 0.2)).toEqual([]);
   });
 
-  it('never steps back up, even when the frames get fast again', () => {
+  it('tries full resolution again after a long run of good frames', () => {
     const governor = createQualityGovernor(options);
     feed(governor, WARMUP_AND_SAMPLE, 0.068);
+    const decisions = feed(governor, 600, 1 / 60);
+    expect(decisions).toEqual([{ renderScale: 1, halveRate: false }]);
+  });
+
+  it('does not recover after only a few good samples', () => {
+    const governor = createQualityGovernor(options);
+    feed(governor, WARMUP_AND_SAMPLE, 0.068);
+    expect(feed(governor, options.warmupFrames + options.sampleFrames * 7, 1 / 60)).toEqual([]);
+  });
+
+  it('stops trying again once a GPU keeps proving too slow at full resolution', () => {
+    const governor = createQualityGovernor(options);
+    const fastUntilRecovered = options.warmupFrames + options.sampleFrames * 8;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      feed(governor, WARMUP_AND_SAMPLE, 0.068);
+      expect(feed(governor, fastUntilRecovered, 1 / 60)).toEqual([
+        { renderScale: 1, halveRate: false },
+      ]);
+      feed(governor, options.warmupFrames, 1 / 60);
+    }
+    feed(governor, WARMUP_AND_SAMPLE, 0.068);
     expect(feed(governor, 600, 1 / 60)).toEqual([]);
+  });
+
+  it('can leave the halved frame rate behind as well', () => {
+    const governor = createQualityGovernor(options);
+    feed(governor, WARMUP_AND_SAMPLE * 10, 0.2);
+    const decisions = feed(governor, 600, 1 / 60);
+    expect(decisions).toEqual([{ renderScale: 1, halveRate: false }]);
   });
 });

@@ -57,42 +57,7 @@ export function MediaEditorialList({ kind, cards }: Props) {
                 data-playing={isActive && isPlaying}
                 onMouseEnter={() => setHoveredId(card.id)}
               >
-                {kind === 'podcasts' ? (
-                  <>
-                    <span className={styles.rowLogoColumn}>
-                      <span className={styles.rowLogoStack}>
-                        <Link
-                          href={href}
-                          className={styles.rowLogoLink}
-                          tabIndex={-1}
-                          aria-hidden="true"
-                        >
-                          <RowLogo card={card} />
-                        </Link>
-                        <PodcastThumbPlay episodeId={card.id} disabled={!card.audioSrc} />
-                      </span>
-                    </span>
-                    <Link href={href} className={styles.rowLink}>
-                      <RowText card={card} subtitle={subtitle} />
-                    </Link>
-                    <span
-                      className={`${styles.rowControlsCell} ${styles.rowTransportCell}`}
-                      onClick={(event) => event.stopPropagation()}
-                      onKeyDown={(event) => event.stopPropagation()}
-                    >
-                      <PodcastTransport episodeId={card.id} disabled={!card.audioSrc} />
-                    </span>
-                  </>
-                ) : (
-                  <Link href={href} className={styles.rowLink}>
-                    <RowMain card={card} subtitle={subtitle} />
-                    <span className={styles.rowControlsCell}>
-                      <span className={styles.articleCue} aria-hidden="true">
-                        {isRtl ? <FiArrowLeft /> : <FiArrowRight />}
-                      </span>
-                    </span>
-                  </Link>
-                )}
+                <Row kind={kind} card={card} href={href} subtitle={subtitle} isRtl={isRtl} />
               </div>
             </li>
           );
@@ -102,13 +67,53 @@ export function MediaEditorialList({ kind, cards }: Props) {
   );
 }
 
-function RowMain({ card, subtitle }: { card: CardProps; subtitle: string }) {
+/**
+ * The single row layout shared by both articles and podcasts: same logo column, same title block,
+ * same controls cell. The only things that vary by kind are the two spots that are genuinely
+ * functional, not stylistic: the play button over the thumbnail (podcasts only, no equivalent for
+ * articles) and what sits in the controls cell (the podcast transport vs. the article's arrow cue).
+ */
+function Row({
+  kind,
+  card,
+  href,
+  subtitle,
+  isRtl,
+}: {
+  kind: Kind;
+  card: CardProps;
+  href: string;
+  subtitle: string;
+  isRtl: boolean;
+}) {
+  const isPodcast = kind === 'podcasts';
+
   return (
     <>
       <span className={styles.rowLogoColumn}>
-        <RowLogo card={card} />
+        <span className={styles.rowLogoStack}>
+          <Link href={href} className={styles.rowLogoLink} tabIndex={-1} aria-hidden="true">
+            <RowLogo card={card} />
+          </Link>
+          {isPodcast && <PodcastThumbPlay episodeId={card.id} disabled={!card.audioSrc} />}
+        </span>
       </span>
-      <RowText card={card} subtitle={subtitle} />
+      <Link href={href} className={styles.rowLink}>
+        <RowText card={card} subtitle={subtitle} />
+      </Link>
+      <span
+        className={`${styles.rowControlsCell} ${isPodcast ? styles.rowTransportCell : ''}`}
+        onClick={isPodcast ? (event) => event.stopPropagation() : undefined}
+        onKeyDown={isPodcast ? (event) => event.stopPropagation() : undefined}
+      >
+        {isPodcast ? (
+          <PodcastTransport episodeId={card.id} disabled={!card.audioSrc} />
+        ) : (
+          <span className={styles.articleCue} aria-hidden="true">
+            {isRtl ? <FiArrowLeft /> : <FiArrowRight />}
+          </span>
+        )}
+      </span>
     </>
   );
 }

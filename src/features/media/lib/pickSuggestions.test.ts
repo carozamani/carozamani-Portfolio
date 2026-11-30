@@ -11,6 +11,9 @@ const episode = (id: string, overrides: Partial<CardProps> = {}): CardProps => (
   ...overrides,
 });
 
+const article = (id: string, overrides: Partial<CardProps> = {}): CardProps =>
+  episode(id, { type: 'article', ...overrides });
+
 const ids = (cards: CardProps[]) => cards.map((card) => card.id);
 
 // Oldest to newest, like the site's content
@@ -50,5 +53,11 @@ describe('pickSuggestions', () => {
   it('ignores articles and returns nothing when there is no other episode', () => {
     const mixed = [episode('a'), episode('post', { type: 'article' })];
     expect(pickSuggestions(episode('a'), mixed)).toEqual([]);
+  });
+
+  it('suggests other articles under an article, never episodes', () => {
+    const mixed = [article('x'), episode('a'), article('y'), episode('b'), article('z')];
+    expect(ids(pickSuggestions(article('x'), mixed))).toEqual(['z', 'y']);
+    expect(ids(pickSuggestions(article('x', { recommended: ['a', 'y'] }), mixed))).toEqual(['y']);
   });
 });

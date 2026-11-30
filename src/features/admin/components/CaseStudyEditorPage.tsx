@@ -17,6 +17,7 @@ import { Label } from '@/components/admin-ui/label';
 import { Textarea } from '@/components/admin-ui/textarea';
 import type { AdminCaseStudy } from '@/types/admin';
 import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
+import { toEnglishDigits } from '@/lib/i18n/numerals';
 import { caseStudyStore, useCaseStudies } from '../lib/caseStudyStore';
 import { reportFailure } from '../lib/reportFailure';
 import { uniqueSlug } from '../lib/slug';
@@ -156,7 +157,9 @@ function CaseStudyForm({ initial }: FormProps) {
             id="cs-year"
             inputMode="numeric"
             value={draft.year ?? ''}
-            onChange={(e) => set('year', e.target.value)}
+            // The admin may be typing on a Persian keyboard; normalize to English digits before they
+            // reach validation or the backend, so "۲۰۲۴" is stored and sent the same as "2024".
+            onChange={(e) => set('year', toEnglishDigits(e.target.value))}
           />
         </FormField>
       </div>

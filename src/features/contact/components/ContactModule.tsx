@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useRef, type PointerEvent } from 'react';
+import { memo } from 'react';
 import { FiSend, FiCopy, FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
 import Image from 'next/image';
 import styles from './ContactModule.module.css';
@@ -9,15 +9,12 @@ import SocialIcons from '@/components/ui/SocialIcons';
 import Button from '@/components/ui/Button';
 import FormFields from '@/components/ui/FormFields';
 import { contactSocialLinks, contactDetails } from '@/data/contact';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useDictionary } from '@/lib/i18n/LocaleProvider';
 import { toast } from '@/lib/toast';
 import { useContactForm } from '../lib/useContactForm';
 
 function ContactModuleComponent() {
   const { contact } = useDictionary();
-  const reduceMotion = usePrefersReducedMotion();
-  const cardRef = useRef<HTMLDivElement>(null);
   const { errors, isSubmitting, isSent, resetSent, handleSubmit } = useContactForm();
 
   const copyEmail = async () => {
@@ -29,21 +26,12 @@ function ContactModuleComponent() {
     }
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card || reduceMotion) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-  };
-
   return (
     <section className={styles.wrapper}>
       <div className={styles.container}>
         <Reveal distance={50} duration={0.8}>
-          <div ref={cardRef} className={styles.card} onPointerMove={handlePointerMove}>
+          <div className={styles.card}>
             <div className={styles.gridPattern} aria-hidden="true" />
-            <div className={styles.spotlight} aria-hidden="true" />
 
             <div className={styles.info}>
               <div className={styles.brandBlock}>

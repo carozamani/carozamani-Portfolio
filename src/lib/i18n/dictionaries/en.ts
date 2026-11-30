@@ -128,7 +128,10 @@ I also build front ends with React, Next.js, and TypeScript, and I’m familiar 
       title: 'Articles',
       description: 'Read insightful articles about UX, UI, and design systems.',
       viewMore: 'View all articles',
+      about: 'About this article',
+      suggested: 'Suggested articles',
     },
+    breadcrumb: 'Breadcrumb',
     sections: 'On this page',
     listeners: '{n}K',
     items: {

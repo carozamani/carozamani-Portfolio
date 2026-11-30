@@ -13,8 +13,10 @@
   padding: var(--button-padding-y) var(--button-padding-x);
   border-radius: var(--button-radius);
 
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(90px);
+  /* Opaque (nothing shows through it) with a touch of the brand blue and cyan on the dark canvas */
+  background:
+    linear-gradient(135deg, hsla(221, 100%, 50%, 0.3), hsla(195, 100%, 50%, 0.1)),
+    var(--color-surface-canvas);
   border: var(--card-border-md);
   box-shadow: 0 0 5px var(--drop-shadow); /* px باقی موند */
 
@@ -29,9 +31,11 @@
 }
 
 .button:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, hsla(221, 100%, 50%, 0.42), hsla(195, 100%, 50%, 0.16)),
+    var(--color-surface-canvas);
   border-color: var(--image-border-color);
   box-shadow: 0 0 1.5625rem var(--drop-shadow);
-  transform: scale(1.02);
 }
 
 .button:active:not(:disabled) {

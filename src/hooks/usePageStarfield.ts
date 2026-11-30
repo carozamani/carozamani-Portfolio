@@ -73,7 +73,7 @@ export function usePageStarfield(canvasRef: RefObject<HTMLCanvasElement | null>)
       const scale = pixelRatio * renderScale;
       canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
       canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
-      renderer?.resize(canvas.width, canvas.height);
+      renderer?.resize(canvas.width, canvas.height, scale);
       measure();
     };
 

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Footer from '@/components/shared/Footer';
+import { FooterMarquee } from '@/components/shared/FooterMarquee';
 import { HorizonFooter } from '@/features/hero/components/HorizonFooter';
 
 // Lives in the root layout so every page that shows the site header also shows the footer.
@@ -13,6 +14,7 @@ export function SiteFooter() {
   return (
     <div className="relative z-20 w-full overflow-x-clip text-white">
       <HorizonFooter>
+        <FooterMarquee />
         <Footer />
       </HorizonFooter>
     </div>

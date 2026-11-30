@@ -9,6 +9,13 @@ export const starfieldBackdropConfig = {
     horizontalFovDeg: camera.horizontalFovDeg,
     /** On tall screens the lens narrows so the stars at the top and bottom edges are not stretched. */
     maxVerticalFovDeg: 90,
+    /**
+     * The narrowest screen the sky scales down to: a portrait tablet. A phone is narrower, which would pack
+     * the same patch of sky into far fewer pixels and crowd the stars together, so below this width the
+     * lens zooms in until the stars are as sparse per pixel as on the tablet. Tablets and desktops are
+     * not affected.
+     */
+    tabletReference: { width: 768, height: 1024 },
   },
   motion: {
     starDrift: motion.starDrift,
@@ -24,7 +31,8 @@ export const starfieldBackdropConfig = {
   quality: {
     maxPixelRatio: 1.5,
     minRenderScale: 0.5,
-    slowFrameMs: 30,
+    // About 25 fps. A display or power mode that caps the page at 30 fps (33 ms) is not a slow GPU
+    slowFrameMs: 40,
     /** The sky only twinkles when nothing scrolls, so it is redrawn at this rate to save power. */
     idleFps: 10,
   },

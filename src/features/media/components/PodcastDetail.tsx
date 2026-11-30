@@ -2,17 +2,16 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import type { CardProps } from '@/types/card';
 import { SectionRulerNav } from '@/components/shared/SectionRulerNav';
 import { useSectionHeadings } from '@/hooks/useSectionHeadings';
 import { renderRichText } from '@/lib/rich-text/render';
 import { format, useLocale } from '@/lib/i18n/LocaleProvider';
+import { MediaBreadcrumb } from './MediaBreadcrumb';
 import { PodcastSuggestions } from './PodcastSuggestions';
 import { PodcastTransport } from './PodcastTransport';
 import { ProseSections } from './ProseSections';
-import styles from './PodcastDetail.module.css';
+import styles from './MediaDetail.module.css';
 import '@/styles/rich-content.css';
 
 type Props = {
@@ -45,20 +44,15 @@ export function PodcastDetail({ episode, suggestions = [] }: Props) {
       <SectionRulerNav items={sections} ariaLabel={dict.media.sections} />
 
       <div className={styles.layout}>
-        <header className={styles.intro}>
-          <Link href="/podcasts" className={styles.back}>
-            {locale === 'fa' ? (
-              <FiArrowRight aria-hidden="true" />
-            ) : (
-              <FiArrowLeft aria-hidden="true" />
-            )}
-            {dict.media.podcasts.title}
-          </Link>
-
-          {meta && <p className={styles.meta}>{meta}</p>}
-        </header>
-
         <div className={`${styles.textPanel} ${styles.textHeading}`}>
+          <div className={styles.metaRow}>
+            {meta && <p className={styles.meta}>{meta}</p>}
+            <MediaBreadcrumb
+              section={{ label: dict.media.podcasts.title, href: '/podcasts' }}
+              current={episode.title}
+              className={styles.crumbs}
+            />
+          </div>
           <h1 className={styles.title}>{episode.title}</h1>
 
           {episode.summary && (

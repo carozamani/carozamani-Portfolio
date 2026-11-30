@@ -9,7 +9,7 @@
   --offset-top: 1rem;
   --tag-height: 4rem; /* ارتفاع کارت‌ها کمی بیشتر شد */
   --scroll-column-width: 50%; /* عرض ستون‌ها نصف بخش راست */
-  --tag-bg: #050b1a; /* very dark navy, almost black */
+  --tag-bg: #12204a; /* lighter navy than before (#050b1a), still solid so the scrolling column does not show through */
   /* Room kept on each side of a column so a card's side border never sits on the very edge where the
      column clips (see .scrollColumn) */
   --column-slack: 4px;

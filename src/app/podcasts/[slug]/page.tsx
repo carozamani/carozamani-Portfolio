@@ -4,7 +4,8 @@ import { getSiteContent } from '@/lib/content';
 import { PodcastDetail } from '@/features/media/components/PodcastDetail';
 import { localizeCard } from '@/features/media/lib/localizeCard';
 import { pickSuggestions } from '@/features/media/lib/pickSuggestions';
-import { getDictionary } from '@/lib/i18n/server';
+import { localizeCardDigits } from '@/lib/i18n/localizeContent';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -22,10 +23,15 @@ export default async function PodcastPage({ params }: PageProps) {
     notFound();
   }
 
-  const dict = await getDictionary();
+  const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
   const suggestions = pickSuggestions(episode, content.podcasts).map((item) =>
     localizeCard(item, dict),
   );
 
-  return <PodcastDetail episode={localizeCard(episode, dict)} suggestions={suggestions} />;
+  return (
+    <PodcastDetail
+      episode={localizeCard(localizeCardDigits(episode, locale), dict)}
+      suggestions={suggestions}
+    />
+  );
 }

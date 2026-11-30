@@ -1,0 +1,89 @@
+/* The track is always laid out left-to-right, whatever the page direction, so the -50% shift below lands on
+   exactly one group width. Persian text keeps its own direction through `dir` on each line, and the track
+   runs the other way in Persian so the text travels the way it is read. */
+.marquee {
+  position: relative;
+  z-index: 3; /* above the footer backdrop (`.horizonFooter::before`, z-index 1) and its content layer (2) */
+  direction: ltr;
+  width: 100%;
+  margin-block: auto;
+  padding-block: var(--space-4, 1.5rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 48s linear infinite;
+  will-change: transform;
+}
+
+:global(html[lang='fa']) .track {
+  animation-direction: reverse;
+}
+
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+
+.group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-inline-end: clamp(1.5rem, 3vw, 3rem);
+  white-space: nowrap;
+}
+
+.text {
+  font-family: var(--font-primary);
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  font-weight: var(--font-weight-display, 300);
+  line-height: var(--line-height-heading, 1.15);
+  letter-spacing: var(--letter-spacing-heading, -0.015em);
+  color: hsla(0, 0%, 100%, 0.55);
+}
+
+.separator {
+  font-size: clamp(0.875rem, 1.6vw, 1.25rem);
+  color: var(--primary-base);
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    width: 100%;
+    animation: none;
+  }
+
+  .group {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    row-gap: 1rem;
+  }
+
+  .group[aria-hidden='true'] {
+    display: none;
+  }
+}

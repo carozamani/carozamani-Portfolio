@@ -19,3 +19,16 @@
 .body > .heading:first-child {
   margin-block-start: 0;
 }
+
+/* A picture written into the plain text of an article: as wide as the text column, rounded like the
+   pictures of rich-text articles */
+.figure {
+  margin: 0.75rem 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}

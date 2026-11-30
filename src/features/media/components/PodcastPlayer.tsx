@@ -15,7 +15,8 @@ import {
 import { MdForward10, MdReplay10, MdRepeatOne } from 'react-icons/md';
 import { RiPauseFill, RiPlayFill } from 'react-icons/ri';
 import { TbRepeat, TbRepeatOff } from 'react-icons/tb';
-import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
+import { format, useLocale } from '@/lib/i18n/LocaleProvider';
+import { toLocaleDigits } from '@/lib/i18n/numerals';
 import { SKIP_SECONDS, usePodcastPlayer, type RepeatMode } from './PodcastPlayerProvider';
 import styles from './PodcastPlayer.module.css';
 
@@ -43,7 +44,9 @@ const fill = (percent: number) => ({ '--fill': `${percent}%` }) as CSSProperties
  * and next buttons are shown, large and spaced apart so a touch cannot hit the wrong one.
  */
 export function PodcastPlayer() {
-  const { player: t } = useDictionary();
+  const { locale, dict } = useLocale();
+  const t = dict.player;
+  const clock = (seconds: number) => toLocaleDigits(formatTime(seconds), locale);
   const {
     activeCard,
     isPlaying,
@@ -112,7 +115,7 @@ export function PodcastPlayer() {
           onChange={onSeek}
           disabled={unavailable || !duration}
           aria-label={t.seek}
-          aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+          aria-valuetext={`${clock(currentTime)} / ${clock(duration)}`}
           style={fill(duration ? (currentTime / duration) * 100 : 0)}
         />
 
@@ -136,7 +139,7 @@ export function PodcastPlayer() {
               {activeCard.title}
             </span>
             <span className={styles.time}>
-              {unavailable ? t.unavailable : `${formatTime(currentTime)} / ${formatTime(duration)}`}
+              {unavailable ? t.unavailable : `${clock(currentTime)} / ${clock(duration)}`}
             </span>
           </div>
         </Link>
@@ -199,7 +202,7 @@ export function PodcastPlayer() {
                   value={volume}
                   onChange={onVolume}
                   aria-label={t.volume}
-                  aria-valuetext={`${Math.round(volume * 100)}%`}
+                  aria-valuetext={`${toLocaleDigits(Math.round(volume * 100), locale)}%`}
                   style={fill(volume * 100)}
                 />
               </div>

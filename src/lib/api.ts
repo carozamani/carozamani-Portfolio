@@ -1,6 +1,7 @@
 import type { CaseStudy } from '@/types/caseStudy';
 import type { CardProps } from '@/types/card';
 import type { AdminMessage } from '@/data/admin';
+import { toEnglishDigits } from '@/lib/i18n/numerals';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api';
 const TOKEN_KEY = 'admin_token';
@@ -99,7 +100,8 @@ export function clearToken() {
 export async function login(email: string, password: string) {
   return request<{ token: string; email: string }>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    // An email typed on a Persian keyboard may hold Persian digits; the backend only knows English ones
+    body: JSON.stringify({ email: toEnglishDigits(email), password }),
   });
 }
 
@@ -161,7 +163,10 @@ export async function submitContactMessage(values: {
   email: string;
   message: string;
 }): Promise<void> {
-  await request('/messages', { method: 'POST', body: JSON.stringify(values) });
+  await request('/messages', {
+    method: 'POST',
+    body: JSON.stringify({ ...values, email: toEnglishDigits(values.email) }),
+  });
 }
 
 export async function getAdminMessages(token: string): Promise<AdminMessage[]> {

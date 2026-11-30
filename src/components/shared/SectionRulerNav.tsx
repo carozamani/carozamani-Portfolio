@@ -3,6 +3,8 @@
 import clsx from 'clsx';
 import { useRef } from 'react';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
+import { toLocaleDigits } from '@/lib/i18n/numerals';
 import { useRulerMotion } from '@/hooks/useRulerMotion';
 import styles from './SectionRulerNav.module.css';
 
@@ -12,10 +14,11 @@ type SectionRulerNavProps = { items: SectionRulerNavItem[]; ariaLabel: string };
 
 const VISIBLE_EACH_SIDE = 4;
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
 /** Floating section ruler: tracks headings (or any anchored sections) while the reader scrolls. */
 export function SectionRulerNav({ items, ariaLabel }: SectionRulerNavProps) {
+  const { locale } = useLocale();
+  // "01" in English, "۰۱" in Farsi
+  const pad = (n: number) => toLocaleDigits(String(n).padStart(2, '0'), locale);
   const navRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);

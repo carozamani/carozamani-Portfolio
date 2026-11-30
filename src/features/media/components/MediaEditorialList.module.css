@@ -75,8 +75,9 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* Podcast rows: the picture sits in a stack so a play button (phones only) can lie over it. The picture is
-   a link of its own, because a button can't live inside the row's link. */
+/* Shared by both kinds: the picture is a link of its own, because a button can't live inside the row's
+   link. Podcast rows add a play button (phones only) that lies over the picture; article rows use the
+   same stack with no overlay, so the two kinds line up pixel-for-pixel. */
 .rowLogoStack {
   position: relative;
   flex-shrink: 0;

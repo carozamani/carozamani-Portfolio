@@ -2,15 +2,29 @@ import type { StarfieldBackdropConfig } from '@/data/starfieldBackdrop';
 
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
-/** Focal length of the pinhole lens: the configured horizontal field of view, narrowed on tall screens. */
+/**
+ * Focal length of the pinhole lens: the configured horizontal field of view, narrowed on tall screens.
+ * Screens narrower than the tablet reference are zoomed in further, so their stars are no denser per
+ * pixel than a tablet's. `pixelsPerCssPixel` converts the canvas width back to CSS pixels (1 when the
+ * width is already in CSS pixels).
+ */
 export function lensFocal(
   width: number,
   height: number,
   camera: StarfieldBackdropConfig['camera'],
+  pixelsPerCssPixel = 1,
 ): number {
   const wide = 1 / Math.tan(toRadians(camera.horizontalFovDeg) / 2);
-  const tall = height / width / Math.tan(toRadians(camera.maxVerticalFovDeg) / 2);
-  return Math.max(wide, tall);
+  const verticalLimit = 1 / Math.tan(toRadians(camera.maxVerticalFovDeg) / 2);
+  const focal = Math.max(wide, (height / width) * verticalLimit);
+
+  const cssWidth = width / pixelsPerCssPixel;
+  const { width: tabletWidth, height: tabletHeight } = camera.tabletReference;
+  if (cssWidth >= tabletWidth) return focal;
+
+  // Stars per pixel go with (width * focal)^-2, so keeping width * focal at the tablet's value keeps the density
+  const tabletFocal = Math.max(wide, (tabletHeight / tabletWidth) * verticalLimit);
+  return Math.max(focal, (tabletFocal * tabletWidth) / cssWidth);
 }
 
 /** How bright the sky is for a scroll position: 1 at the top of the page, falling evenly to `dim.floor` at the bottom. */

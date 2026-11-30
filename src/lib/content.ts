@@ -1,5 +1,7 @@
 import type { SiteContent } from '@/lib/ContentProvider';
 import { getCaseStudies, getMedia, getPublicSettings } from '@/lib/api';
+import { getLocale } from '@/lib/i18n/server';
+import { localizeSiteContent } from '@/lib/i18n/localizeContent';
 import { RESUME_HREFS } from '@/lib/resume';
 import type { CardProps } from '@/types/card';
 import type { CaseStudy } from '@/types/caseStudy';
@@ -331,5 +333,6 @@ export async function getSiteContent(): Promise<SiteContent> {
     }),
   ]);
 
-  return { caseStudies, podcasts, articles, resumes };
+  // The backend sends English digits; in Farsi every digit a visitor reads has to be a Persian one
+  return localizeSiteContent({ caseStudies, podcasts, articles, resumes }, await getLocale());
 }

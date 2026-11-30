@@ -13,7 +13,8 @@ export interface StarfieldFrame {
 }
 
 export interface StarfieldRenderer {
-  resize: (width: number, height: number) => void;
+  /** `pixelsPerCssPixel` is the canvas resolution relative to its CSS size, so the lens can tell how wide the screen really is. */
+  resize: (width: number, height: number, pixelsPerCssPixel?: number) => void;
   render: (frame: StarfieldFrame) => void;
   dispose: () => void;
 }
@@ -43,10 +44,10 @@ export function createStarfieldRenderer(
   const uDim = gl.getUniformLocation(program, 'uDim');
 
   return {
-    resize(width, height) {
+    resize(width, height, pixelsPerCssPixel = 1) {
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uRes, width, height);
-      gl.uniform1f(uFocal, lensFocal(width, height, config.camera));
+      gl.uniform1f(uFocal, lensFocal(width, height, config.camera, pixelsPerCssPixel));
     },
 
     render({ elapsedSec, cameraPitch, dim }) {
