@@ -13,6 +13,7 @@ export const fa: Dictionary = {
   backToTop: 'بازگشت به بالا',
   testimonials: {
     label: 'نظر همکاران',
+    openLabel: 'باز کردن پیوند توصیه‌نامه‌ی {name}',
     listLabel: 'توصیه‌نامه‌های کسانی که با آن‌ها کار کرده‌ام',
   },
   nav: {

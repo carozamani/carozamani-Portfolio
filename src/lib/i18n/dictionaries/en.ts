@@ -25,6 +25,7 @@ export const en = {
   testimonials: {
     label: 'WHAT PEOPLE SAY',
     listLabel: 'Recommendations from people I have worked with',
+    openLabel: 'Open the link of {name}’s recommendation',
   },
   nav: {
     aria: 'Main navigation',

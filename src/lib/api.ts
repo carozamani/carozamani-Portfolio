@@ -1,5 +1,6 @@
 import type { CaseStudy } from '@/types/caseStudy';
 import type { CardProps } from '@/types/card';
+import type { Testimonial } from '@/types/testimonial';
 import type { AdminMessage } from '@/data/admin';
 import { toEnglishDigits } from '@/lib/i18n/numerals';
 
@@ -152,6 +153,10 @@ export async function getMediaBySlug(slug: string): Promise<CardProps | null> {
   } catch {
     return null;
   }
+}
+
+export async function getTestimonials(): Promise<Testimonial[]> {
+  return request<Testimonial[]>('/testimonials', publicCache);
 }
 
 export async function getPublicSettings() {

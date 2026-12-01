@@ -1,5 +1,5 @@
 import type { SiteContent } from '@/lib/ContentProvider';
-import { getCaseStudies, getMedia, getPublicSettings } from '@/lib/api';
+import { getCaseStudies, getMedia, getPublicSettings, getTestimonials } from '@/lib/api';
 import { getLocale } from '@/lib/i18n/server';
 import { localizeSiteContent } from '@/lib/i18n/localizeContent';
 import { RESUME_HREFS } from '@/lib/resume';
@@ -324,15 +324,19 @@ const FAKE_ARTICLES: CardProps[] = [
 
 /** A backend outage hides the sections instead of failing the whole page. */
 export async function getSiteContent(): Promise<SiteContent> {
-  const [caseStudies, podcasts, articles, resumes] = await Promise.all([
+  const [caseStudies, podcasts, articles, testimonials, resumes] = await Promise.all([
     fromBackend('caseStudies', getCaseStudies, FAKE_CASE_STUDIES),
     fromBackend('podcasts', () => getMedia('podcast'), FAKE_PODCASTS),
     fromBackend('articles', () => getMedia('article'), FAKE_ARTICLES),
+    fromBackend('testimonials', getTestimonials, []),
     fromBackend('resumes', () => getPublicSettings().then((settings) => settings.resumes), {
       ...RESUME_HREFS,
     }),
   ]);
 
   // The backend sends English digits; in Farsi every digit a visitor reads has to be a Persian one
-  return localizeSiteContent({ caseStudies, podcasts, articles, resumes }, await getLocale());
+  return localizeSiteContent(
+    { caseStudies, podcasts, articles, testimonials, resumes },
+    await getLocale(),
+  );
 }

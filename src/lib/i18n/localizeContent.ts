@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/react';
 import type { SiteContent } from '@/lib/ContentProvider';
 import type { CardProps } from '@/types/card';
 import type { CaseStudy } from '@/types/caseStudy';
+import type { Testimonial } from '@/types/testimonial';
 import type { Locale } from './config';
 import { localizeDigitsInText } from './numerals';
 
@@ -83,6 +84,16 @@ export function localizeCaseStudyDigits(study: CaseStudy, locale: Locale): CaseS
   };
 }
 
+export function localizeTestimonialDigits(item: Testimonial, locale: Locale): Testimonial {
+  if (locale !== 'fa') return item;
+  return {
+    ...item,
+    name: localizeDigitsInText(item.name),
+    role: localizeDigitsInText(item.role ?? ''),
+    quote: localizeDigitsInText(item.quote),
+  };
+}
+
 export function localizeSiteContent(content: SiteContent, locale: Locale): SiteContent {
   if (locale !== 'fa') return content;
   return {
@@ -90,5 +101,6 @@ export function localizeSiteContent(content: SiteContent, locale: Locale): SiteC
     caseStudies: content.caseStudies.map((study) => localizeCaseStudyDigits(study, locale)),
     podcasts: content.podcasts.map((card) => localizeCardDigits(card, locale)),
     articles: content.articles.map((card) => localizeCardDigits(card, locale)),
+    testimonials: content.testimonials.map((item) => localizeTestimonialDigits(item, locale)),
   };
 }

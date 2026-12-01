@@ -5,7 +5,6 @@ import { AnimatedSection } from '@/components/shared/AnimatedSection';
 import { BackToTop } from '@/components/shared/BackToTop';
 import { ContentGate } from '@/components/shared/ContentGate';
 import { ScrollHold } from '@/components/shared/ScrollHold';
-import { testimonials } from '@/data/testimonials';
 import { dictionaries } from '@/lib/i18n/dictionaries';
 import { getLocale } from '@/lib/i18n/server';
 
@@ -78,7 +77,7 @@ export default async function HomePage() {
 
         {/* Held in place and sized like the sections around it. Skipped when there are no recommendations:
             TestimonialsModule renders nothing then, and an empty held screen would be dead scroll. */}
-        {testimonials.length > 0 && (
+        <ContentGate section="testimonials">
           <ScrollHold>
             <AnimatedSection
               id="recommendations"
@@ -90,7 +89,7 @@ export default async function HomePage() {
               <TestimonialsModule />
             </AnimatedSection>
           </ScrollHold>
-        )}
+        </ContentGate>
 
         <ScrollHold>
           <AnimatedSection
