@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { FiArrowLeft, FiArrowRight } from 'react-icons/fi';
 import Button from '@/components/ui/Button';
 import { AnimatedSection } from '@/components/shared/AnimatedSection';
+import { useTrackContent } from '@/hooks/useTrackContent';
 import { format, useDictionary, useLocale } from '@/lib/i18n/LocaleProvider';
 import type { CaseStudy } from '@/types/caseStudy';
 import { withAssetAccess } from '../lib/assetUrl';
@@ -30,6 +31,8 @@ export default function CaseStudyDetail({ caseStudy, prevStudy, nextStudy }: Cas
   const { access, unlock } = useCaseAccess(caseStudy.slug, isProtected);
   const unlocked = access.status === 'open' ? access.content : null;
   const token = access.status === 'open' ? access.token : null;
+  // A locked case study has not been seen yet, so it only counts once the visitor gets in.
+  useTrackContent('caseStudy', caseStudy.slug, !isProtected || access.status === 'open');
 
   const content = projects.items[caseStudy.slug];
   const title = content?.title ?? caseStudy.title;

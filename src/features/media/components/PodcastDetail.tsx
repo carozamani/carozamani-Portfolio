@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { CardProps } from '@/types/card';
 import { SectionRulerNav } from '@/components/shared/SectionRulerNav';
 import { useSectionHeadings } from '@/hooks/useSectionHeadings';
+import { useTrackContent } from '@/hooks/useTrackContent';
 import { renderRichText } from '@/lib/rich-text/render';
 import { format, useLocale } from '@/lib/i18n/LocaleProvider';
 import { MediaBreadcrumb } from './MediaBreadcrumb';
@@ -22,6 +23,7 @@ type Props = {
 
 export function PodcastDetail({ episode, suggestions = [] }: Props) {
   const { locale, dict } = useLocale();
+  useTrackContent('podcast', episode.id);
   const meta = [
     episode.date,
     episode.duration,

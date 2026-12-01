@@ -13,6 +13,7 @@ import {
 } from 'react';
 import { useContent } from '@/lib/ContentProvider';
 import { useDictionary } from '@/lib/i18n/LocaleProvider';
+import { trackEvent } from '@/lib/tracking';
 import { localizeCard } from '../lib/localizeCard';
 import type { CardProps } from '@/types/card';
 
@@ -71,6 +72,8 @@ export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
   const shuffleRef = useRef(false);
   const repeatModeRef = useRef<RepeatMode>('off');
   const playNextRef = useRef<() => void>(() => {});
+  // The dashboard counts a podcast once per visit, so a resume or a repeat is not reported again.
+  const reportedRef = useRef<Set<string>>(new Set());
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -87,6 +90,14 @@ export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
     shuffleRef.current = shuffle;
     repeatModeRef.current = repeatMode;
   }, [activeId, shuffle, repeatMode]);
+
+  const reportOnce = useCallback((type: 'play' | 'complete', id: string | null) => {
+    if (!id) return;
+    const key = `${type}:${id}`;
+    if (reportedRef.current.has(key)) return;
+    reportedRef.current.add(key);
+    void trackEvent({ type, slug: id });
+  }, []);
 
   const activeCard = useMemo(() => {
     const card = podcastCards.find((item) => item.id === activeId);
@@ -258,6 +269,7 @@ export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
     const id = activeIdRef.current;
     if (id) positionsRef.current[id] = 0;
     setCurrentTime(0);
+    reportOnce('complete', id);
 
     const mode = repeatModeRef.current;
     if (mode === 'one') {
@@ -275,7 +287,7 @@ export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
 
     // Play once: stop at the end of the current episode.
     setIsPlaying(false);
-  }, []);
+  }, [reportOnce]);
 
   const value = useMemo<PodcastPlayerContextValue>(
     () => ({
@@ -331,7 +343,10 @@ export function PodcastPlayerProvider({ children }: { children: ReactNode }) {
       <audio
         ref={audioRef}
         preload="metadata"
-        onPlay={() => setIsPlaying(true)}
+        onPlay={() => {
+          setIsPlaying(true);
+          reportOnce('play', activeIdRef.current);
+        }}
         onPause={() => {
           rememberPosition(activeIdRef.current);
           setIsPlaying(false);

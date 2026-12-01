@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { CardProps } from '@/types/card';
 import { SectionRulerNav } from '@/components/shared/SectionRulerNav';
 import { useSectionHeadings } from '@/hooks/useSectionHeadings';
+import { useTrackContent } from '@/hooks/useTrackContent';
 import { renderRichText } from '@/lib/rich-text/render';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { ArticleSuggestions } from './ArticleSuggestions';
@@ -21,6 +22,7 @@ type Props = {
 
 export default function ArticleDetail({ article, suggestions = [] }: Props) {
   const { dict } = useLocale();
+  useTrackContent('article', article.id);
   const meta = [article.date, article.readTime].filter(Boolean).join(' · ');
   const proseRef = useRef<HTMLDivElement>(null);
   const richHtml = article.content ? renderRichText(article.content) : '';
