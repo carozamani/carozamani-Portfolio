@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/admin-ui/toggle-group
 import { getAdminVisits, getToken, type AdminVisits } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { format, useLocale } from '@/lib/i18n/LocaleProvider';
+import { smoothPath } from '../lib/smoothPath';
 
 const RANGES = [7, 14, 30] as const;
 type Range = (typeof RANGES)[number];
@@ -29,18 +30,6 @@ const niceMax = (value: number) => {
   const step = 10 ** Math.floor(Math.log10(target));
   return Math.ceil(target / step / 2) * step * 2;
 };
-
-/** Smooth path through the points using Catmull-Rom converted to cubic Béziers. */
-const smoothPath = (points: [number, number][]) =>
-  points.reduce((path, [x, y], i, all) => {
-    if (i === 0) return `M${x},${y}`;
-    const [x0, y0] = all[i - 2] ?? all[i - 1];
-    const [x1, y1] = all[i - 1];
-    const [x3, y3] = all[i + 1] ?? [x, y];
-    const c1 = [x1 + (x - x0) / 6, y1 + (y - y0) / 6];
-    const c2 = [x - (x3 - x1) / 6, y - (y3 - y1) / 6];
-    return `${path} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x},${y}`;
-  }, '');
 
 export function VisitsChart() {
   const { locale, dict } = useLocale();

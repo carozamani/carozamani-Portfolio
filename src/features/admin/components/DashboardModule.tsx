@@ -5,7 +5,17 @@ import { Card, CardHeader, CardTitle } from '@/components/admin-ui/card';
 import { getAdminMessages, getAdminVisits, getToken } from '@/lib/api';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { caseStudiesApi } from '../lib/adminApi';
+import { useContentInventory } from '../hooks/useContentInventory';
+import { useDashboardAnalytics } from '../hooks/useDashboardAnalytics';
+import { AudienceCard } from './dashboard/AudienceCard';
+import { CONTENT_ORDER } from './dashboard/contentKinds';
+import { ContentMixCard } from './dashboard/ContentMixCard';
+import { ContentOverviewCard } from './dashboard/ContentOverviewCard';
 import { DashboardGrid, DashboardTile } from './dashboard/DashboardGrid';
+import { EngagementCard } from './dashboard/EngagementCard';
+import { FunnelCard } from './dashboard/FunnelCard';
+import { HeatmapCard } from './dashboard/HeatmapCard';
+import { TopContentCard } from './dashboard/TopContentCard';
 import { RecentMessages } from './RecentMessages';
 import { VisitsChart } from './VisitsChart';
 
@@ -67,6 +77,8 @@ export function DashboardModule() {
   const t = dict.admin;
   const number = new Intl.NumberFormat(locale);
   const stats = useDashboardStats();
+  const inventory = useContentInventory();
+  const analytics = useDashboardAnalytics();
 
   return (
     <>
@@ -94,6 +106,40 @@ export function DashboardModule() {
 
         <DashboardTile span={{ xl: 4 }} contained>
           <RecentMessages />
+        </DashboardTile>
+
+        {CONTENT_ORDER.map((kind) => (
+          <DashboardTile key={kind} span={{ md: 6, xl: 4 }}>
+            <ContentOverviewCard
+              kind={kind}
+              inventory={inventory[kind]}
+              views={analytics.contentViews?.[kind] ?? null}
+            />
+          </DashboardTile>
+        ))}
+
+        <DashboardTile span={{ xl: 5 }}>
+          <ContentMixCard views={analytics.contentViews} />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 7 }} contained>
+          <TopContentCard items={analytics.topContent} />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 12 }}>
+          <EngagementCard metrics={analytics.engagement} />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 7 }}>
+          <HeatmapCard data={analytics.heatmap} />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 5 }} contained>
+          <FunnelCard steps={analytics.funnel} />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 12 }}>
+          <AudienceCard data={analytics.audience} />
         </DashboardTile>
       </DashboardGrid>
     </>
