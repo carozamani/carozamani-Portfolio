@@ -93,6 +93,9 @@ export function PodcastsAdminModule() {
           key={editing === 'new' ? 'new' : editing.id}
           initial={editing === 'new' ? null : editing}
           existingIds={items.map((c) => c.id)}
+          suggestionOptions={items
+            .filter((c) => editing === 'new' || c.id !== editing.id)
+            .map((c) => ({ id: c.id, title: c.title, draft: c.status === 'draft' }))}
           onSave={save}
           onClose={() => setEditing(null)}
         />

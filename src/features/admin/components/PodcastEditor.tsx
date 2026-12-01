@@ -21,15 +21,18 @@ import {
 import { Textarea } from '@/components/admin-ui/textarea';
 import type { AdminCard } from '@/types/admin';
 import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
+import { SHOWN_RECOMMENDED } from '../lib/recommended';
 import { uniqueSlug } from '../lib/slug';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FormField } from './FormField';
 import { ImageUpload } from './ImageUpload';
+import { RecommendedPicker, type RecommendedOption } from './RecommendedPicker';
 import { RichTextEditor } from './RichTextEditor';
 
 type Props = {
   initial: AdminCard | null;
   existingIds: string[];
+  suggestionOptions: RecommendedOption[];
   onSave: (item: AdminCard) => void;
   onClose: () => void;
 };
@@ -51,14 +54,19 @@ const blank = (): AdminCard => ({
   date: today(),
   status: 'draft',
   content: emptyDoc,
+  recommended: [],
 });
 
-export function PodcastEditor({ initial, existingIds, onSave, onClose }: Props) {
+export function PodcastEditor({ initial, existingIds, suggestionOptions, onSave, onClose }: Props) {
   const t = useDictionary().admin;
   const { common } = t;
   const [base] = useState(() => {
     if (!initial) return blank();
-    return { ...initial, content: initial.content ?? emptyDoc };
+    return {
+      ...initial,
+      content: initial.content ?? emptyDoc,
+      recommended: initial.recommended ?? [],
+    };
   });
   const [draft, setDraft] = useState<AdminCard>(base);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -154,6 +162,16 @@ export function PodcastEditor({ initial, existingIds, onSave, onClose }: Props) 
               <RichTextEditor
                 initialContent={draft.content ?? emptyDoc}
                 onChange={(next) => set('content', next)}
+              />
+            </FormField>
+            <FormField
+              label={t.podcasts.recommended}
+              hint={format(t.podcasts.recommendedHint, { count: SHOWN_RECOMMENDED })}
+            >
+              <RecommendedPicker
+                options={suggestionOptions}
+                value={draft.recommended ?? []}
+                onChange={(next) => set('recommended', next)}
               />
             </FormField>
             <FormField label={common.status} htmlFor="p-status">
