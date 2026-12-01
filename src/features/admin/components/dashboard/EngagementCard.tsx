@@ -1,10 +1,10 @@
 'use client';
 
+import type { ReactNode } from 'react';
+import { Card, CardContent } from '@/components/admin-ui/card';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import type { EngagementMetric } from '@/types/dashboard';
 import { useFormatters } from '../../hooks/useFormatters';
-import { ChartCard } from './ChartCard';
-import { Sparkline } from './charts/Sparkline';
 import { DeltaBadge } from './DeltaBadge';
 
 type Props = {
@@ -14,7 +14,11 @@ type Props = {
 
 const PLACEHOLDER_KEYS = ['avgTime', 'bounce', 'pages', 'completion'] as const;
 
-/** Time on site, bounce rate, pages per visit and podcast completion, each with its trend. */
+/**
+ * Time on site, bounce rate, pages per visit and podcast completion: four separate boxes.
+ * In each box the title is on the start side (right in Persian) and the value with its change
+ * on the opposite side, in the same row. Side by side in one row from `xl` up (two per row below that).
+ */
 export function EngagementCard({ metrics }: Props) {
   const { dict } = useLocale();
   const t = dict.admin;
@@ -31,29 +35,35 @@ export function EngagementCard({ metrics }: Props) {
     }
   };
 
+  const box = (key: string, title: string, value: ReactNode) => (
+    <Card key={key} className="py-5">
+      <CardContent className="flex items-center justify-between gap-3 px-5">
+        <span className="text-muted-foreground min-w-0 text-sm font-medium">{title}</span>
+        <div className="flex shrink-0 items-center gap-2">{value}</div>
+      </CardContent>
+    </Card>
+  );
+
   return (
-    <ChartCard title={t.dashboard.engagementTitle}>
-      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
-        {metrics
-          ? metrics.map((metric) => (
-              <div key={metric.key} className="grid gap-2">
-                <span className="text-muted-foreground text-xs">
-                  {t.dashboard.engagement[metric.key]}
-                </span>
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-foreground text-xl font-bold">{display(metric)}</span>
-                  <DeltaBadge value={metric.changePct} higherIsBetter={metric.higherIsBetter} />
-                </div>
-                <Sparkline values={metric.trend} className="h-8 w-full" />
-              </div>
-            ))
-          : PLACEHOLDER_KEYS.map((key) => (
-              <div key={key} className="grid gap-2">
-                <span className="text-muted-foreground text-xs">{t.dashboard.engagement[key]}</span>
-                <span className="text-foreground text-xl font-bold">—</span>
-              </div>
-            ))}
-      </div>
-    </ChartCard>
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 xl:gap-5">
+      {metrics
+        ? metrics.map((metric) =>
+            box(
+              metric.key,
+              t.dashboard.engagement[metric.key],
+              <>
+                <span className="text-foreground text-xl font-bold">{display(metric)}</span>
+                <DeltaBadge value={metric.changePct} higherIsBetter={metric.higherIsBetter} />
+              </>,
+            ),
+          )
+        : PLACEHOLDER_KEYS.map((key) =>
+            box(
+              key,
+              t.dashboard.engagement[key],
+              <span className="text-foreground text-xl font-bold">—</span>,
+            ),
+          )}
+    </div>
   );
 }

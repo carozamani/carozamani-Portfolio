@@ -37,7 +37,7 @@ export function HeatmapCard({ data }: Props) {
   const columns = Array.from({ length: BLOCKS }, (_, i) => number.format(i * BLOCK_HOURS));
 
   return (
-    <ChartCard title={t.heatmapTitle} description={t.heatmapHint}>
+    <ChartCard title={t.heatmapTitle}>
       {data ? (
         <Heatmap
           rows={rows}

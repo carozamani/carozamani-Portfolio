@@ -17,19 +17,28 @@ type Props = {
   ariaLabel: string;
   /** Shown in the hole, e.g. the total. */
   center: ReactNode;
+  /** `stacked`: legend underneath (default). `row`: legend beside the chart, wrapping under it when narrow. */
+  layout?: 'stacked' | 'row';
 };
 
-/** Share of a whole across a few categories, with its legend underneath. */
-export function DonutChart({ slices, ariaLabel, center }: Props) {
+/** Share of a whole across a few categories, with its legend underneath or beside it. */
+export function DonutChart({ slices, ariaLabel, center, layout = 'stacked' }: Props) {
   const [active, setActive] = useState<number | null>(null);
+  const isRow = layout === 'row';
 
   const total = sum(slices.map((slice) => slice.value));
   const lengths = slices.map((slice) => (total > 0 ? (slice.value / total) * CIRCUMFERENCE : 0));
   const starts = lengths.map((_, i) => sum(lengths.slice(0, i)));
 
   return (
-    <div className="grid justify-items-center gap-5">
-      <div className="relative size-40" dir="ltr">
+    <div
+      className={cn(
+        isRow
+          ? 'flex flex-wrap items-center justify-center gap-5'
+          : 'grid justify-items-center gap-5',
+      )}
+    >
+      <div className={cn('relative shrink-0', isRow ? 'size-36' : 'size-40')} dir="ltr">
         <svg viewBox="0 0 100 100" role="img" aria-label={ariaLabel} className="size-full">
           <circle
             cx="50"
@@ -72,7 +81,7 @@ export function DonutChart({ slices, ariaLabel, center }: Props) {
         items={slices}
         activeIndex={active}
         onActiveChange={setActive}
-        className="w-full"
+        className={isRow ? 'min-w-40 flex-1' : 'w-full'}
       />
     </div>
   );

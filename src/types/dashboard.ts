@@ -16,14 +16,6 @@ export type ContentViewsByKind = Record<ContentKind, ContentViews>;
 /** Views in the last 30 days per item, keyed by slug; an item nobody opened is absent. */
 export type ItemViews = Record<string, number>;
 
-export type TopContentItem = {
-  id: string;
-  kind: ContentKind;
-  /** The title as the admin wrote it; the backend stores one string, not one per language. */
-  title: string;
-  views: number;
-};
-
 export type EngagementKey = 'avgTime' | 'bounce' | 'pages' | 'completion';
 
 /** `duration` is in seconds, `percent` is 0-100, `decimal` is shown with one fraction digit. */
@@ -39,7 +31,7 @@ export type EngagementMetric = {
   trend: number[];
 };
 
-export type SourceKey = 'direct' | 'linkedin' | 'google' | 'telegram' | 'instagram' | 'other';
+export type SourceKey = 'direct' | 'linkedin' | 'google' | 'castbox' | 'youtube' | 'other';
 export type DeviceKey = 'mobile' | 'desktop' | 'tablet';
 export type LanguageKey = 'fa' | 'en';
 export type FunnelKey = 'visitors' | 'explored' | 'caseStudy' | 'message';

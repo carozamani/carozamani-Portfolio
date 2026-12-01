@@ -1,106 +1,86 @@
 'use client';
 
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
-import type { Audience, DeviceKey, LanguageKey, SourceKey } from '@/types/dashboard';
+import type { Audience, DeviceKey, SourceKey } from '@/types/dashboard';
 import { useFormatters } from '../../hooks/useFormatters';
 import { sharePercent, sum } from '../../lib/dashboardFormat';
 import { ChartCard } from './ChartCard';
-import { seriesColor } from './charts/chartColors';
-import { BarList } from './charts/BarList';
-import { SegmentedBar, type Segment } from './charts/SegmentedBar';
+import { SOURCE_COLORS, seriesColor } from './charts/chartColors';
+import { DonutChart, type DonutSlice } from './charts/DonutChart';
 
 type Props = {
   /** null while loading or when the request failed. */
   data: Audience | null;
 };
 
-/** Where visitors come from, what they browse on, which language they use, and which countries. */
-export function AudienceCard({ data }: Props) {
-  const { dict, locale } = useLocale();
+const EMPTY = <div className="text-muted-foreground py-10 text-center text-2xl">—</div>;
+
+/** Shared by the donut boxes: the box frame, the center text and the slices of a share list. */
+function useDonutBox() {
+  const { dict } = useLocale();
   const t = dict.admin;
   const fmt = useFormatters();
 
-  const countryName = useMemo(() => {
-    try {
-      return new Intl.DisplayNames([locale], { type: 'region' });
-    } catch {
-      return null;
-    }
-  }, [locale]);
+  const totalOf = (shares: { value: number }[]) => sum(shares.map((s) => s.value));
 
-  const shareSegments = <K extends string>(
+  const centerOf = (total: number): ReactNode => (
+    <>
+      <span className="text-foreground text-2xl font-bold">{fmt.number(total)}</span>
+      <span className="text-muted-foreground text-xs">{t.dashboard.totalVisits}</span>
+    </>
+  );
+
+  /** One donut box. `null` slices (still loading) or an all-zero total show a dash. */
+  const donutBox = (title: string, slices: DonutSlice[] | null, center: ReactNode) => (
+    <ChartCard title={title}>
+      {slices && sum(slices.map((s) => s.value)) > 0 ? (
+        <DonutChart ariaLabel={title} slices={slices} center={center} layout="row" />
+      ) : (
+        EMPTY
+      )}
+    </ChartCard>
+  );
+
+  /** `colorOf` picks a slice's color by its key (e.g. a brand color); without it the series palette is used. */
+  const shareSlices = <K extends string>(
     shares: { key: K; value: number }[],
     labels: Record<K, string>,
-  ): Segment[] => {
-    const total = sum(shares.map((s) => s.value));
+    colorOf?: (key: K) => string,
+  ): DonutSlice[] => {
+    const total = totalOf(shares);
     return shares.map((share, i) => ({
       key: share.key,
       label: labels[share.key],
       value: share.value,
       display: fmt.percent(sharePercent(share.value, total)),
-      color: seriesColor(i),
+      color: colorOf ? colorOf(share.key) : seriesColor(i),
     }));
   };
 
-  return (
-    <ChartCard title={t.dashboard.audienceTitle}>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="grid gap-3">
-          <div className="grid gap-0.5">
-            <h3 className="text-foreground text-sm font-medium">{t.dashboard.sourcesTitle}</h3>
-            <p className="text-muted-foreground text-xs">{t.dashboard.sourcesHint}</p>
-          </div>
-          {data ? (
-            <SegmentedBar
-              ariaLabel={t.dashboard.sourcesTitle}
-              segments={shareSegments<SourceKey>(data.sources, t.dashboard.sources)}
-            />
-          ) : (
-            <div className="text-muted-foreground py-4 text-center text-sm">—</div>
-          )}
-        </div>
+  return { t, totalOf, centerOf, donutBox, shareSlices };
+}
 
-        <div className="grid gap-3">
-          <h3 className="text-foreground text-sm font-medium">{t.dashboard.devicesTitle}</h3>
-          {data ? (
-            <SegmentedBar
-              ariaLabel={t.dashboard.devicesTitle}
-              segments={shareSegments<DeviceKey>(data.devices, t.dashboard.devices)}
-            />
-          ) : (
-            <div className="text-muted-foreground py-4 text-center text-sm">—</div>
-          )}
-        </div>
+/**
+ * The audience donut boxes: where visitors come from and what they browse on.
+ * Each one is its own component so the dashboard can place it anywhere.
+ */
+export function SourcesCard({ data }: Props) {
+  const { t, totalOf, centerOf, donutBox, shareSlices } = useDonutBox();
+  return donutBox(
+    t.dashboard.sourcesTitle,
+    data
+      ? shareSlices<SourceKey>(data.sources, t.dashboard.sources, (key) => SOURCE_COLORS[key])
+      : null,
+    centerOf(data ? totalOf(data.sources) : 0),
+  );
+}
 
-        <div className="grid gap-3">
-          <h3 className="text-foreground text-sm font-medium">{t.dashboard.languagesTitle}</h3>
-          {data ? (
-            <SegmentedBar
-              ariaLabel={t.dashboard.languagesTitle}
-              segments={shareSegments<LanguageKey>(data.languages, t.dashboard.languages)}
-            />
-          ) : (
-            <div className="text-muted-foreground py-4 text-center text-sm">—</div>
-          )}
-        </div>
-
-        <div className="grid gap-3">
-          <h3 className="text-foreground text-sm font-medium">{t.dashboard.countriesTitle}</h3>
-          {data && data.countries.length > 0 ? (
-            <BarList
-              rows={data.countries.map((country) => ({
-                key: country.code,
-                label: countryName?.of(country.code) ?? country.code,
-                value: country.value,
-                display: fmt.number(country.value),
-              }))}
-            />
-          ) : (
-            <div className="text-muted-foreground py-4 text-center text-sm">—</div>
-          )}
-        </div>
-      </div>
-    </ChartCard>
+export function DevicesCard({ data }: Props) {
+  const { t, totalOf, centerOf, donutBox, shareSlices } = useDonutBox();
+  return donutBox(
+    t.dashboard.devicesTitle,
+    data ? shareSlices<DeviceKey>(data.devices, t.dashboard.devices) : null,
+    centerOf(data ? totalOf(data.devices) : 0),
   );
 }
