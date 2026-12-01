@@ -10,7 +10,8 @@ import {
   type MediaDoc,
 } from '@/lib/api';
 import { paragraphsToDoc } from '@/lib/rich-text/doc';
-import type { AdminCard, AdminCaseStudy, PublishStatus } from '@/types/admin';
+import type { AdminCard, AdminCaseStudy, AdminTestimonial, PublishStatus } from '@/types/admin';
+import type { Testimonial } from '@/types/testimonial';
 
 type WithStatus = { status?: PublishStatus };
 
@@ -135,3 +136,40 @@ export async function uploadHtml(file: File): Promise<string> {
   const { url } = await adminRequest<{ url: string }>('/uploads/html', { method: 'POST', body });
   return url;
 }
+
+type TestimonialDoc = Testimonial & WithStatus;
+
+const toAdminTestimonial = (doc: TestimonialDoc): AdminTestimonial => ({
+  id: doc.id,
+  name: doc.name,
+  role: doc.role ?? '',
+  quote: doc.quote,
+  image: doc.image ?? '',
+  link: doc.link ?? '',
+  status: doc.status ?? 'published',
+});
+
+export const testimonialsApi = {
+  async list() {
+    const docs = await adminRequest<TestimonialDoc[]>('/testimonials');
+    return docs.map(toAdminTestimonial);
+  },
+  async save(item: AdminTestimonial, originalId?: string) {
+    const body = {
+      name: item.name,
+      role: item.role,
+      quote: item.quote,
+      image: item.image ?? '',
+      link: item.link ?? '',
+      status: item.status,
+    };
+    const doc = await adminRequest<TestimonialDoc>(
+      originalId ? `/testimonials/${encodeURIComponent(originalId)}` : '/testimonials',
+      json(originalId ? 'PATCH' : 'POST', body),
+    );
+    return toAdminTestimonial(doc);
+  },
+  remove: (id: string) =>
+    adminRequest<void>(`/testimonials/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  reorder: (ids: string[]) => adminRequest<void>('/testimonials/order', json('PUT', { ids })),
+};

@@ -11,6 +11,7 @@ import {
   ChevronsUpDown,
   LogOut,
   Mail,
+  MessageSquareQuote,
   Mic,
   Settings,
   type LucideIcon,
@@ -54,6 +55,7 @@ const icons: Record<NavKey, LucideIcon> = {
   caseStudies: FolderKanban,
   articles: FileText,
   podcasts: Mic,
+  testimonials: MessageSquareQuote,
   settings: Settings,
 };
 

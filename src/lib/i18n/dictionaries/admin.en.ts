@@ -9,6 +9,7 @@ export const adminEn = {
     caseStudies: 'Case Studies',
     articles: 'Articles',
     podcasts: 'Podcasts',
+    testimonials: 'Recommendations',
     settings: 'Settings',
   },
   common: {
@@ -183,6 +184,28 @@ export const adminEn = {
     detected: 'Detected automatically',
     deleteTitle: 'Delete episode?',
     deleteText: 'This will remove {count} episode(s). This cannot be undone.',
+  },
+  testimonials: {
+    title: 'Recommendations',
+    new: 'New recommendation',
+    editTitle: 'Edit recommendation',
+    search: 'Search name, role, text…',
+    empty: 'No recommendations yet',
+    emptyHint: 'Add your first one.',
+    siteNote:
+      'Published recommendations appear as cards on the home page, in the order shown here. Drag rows to change the order.',
+    photo: 'Photo',
+    photoHint: 'Optional. Without a photo, the card shows the person’s initials.',
+    name: 'Name',
+    role: 'Job position',
+    quote: 'Recommendation',
+    quoteHint: 'What the person wrote about working with you.',
+    link: 'Link',
+    linkHint:
+      'Optional. Where a click on the card leads: an http(s) address or a path of this site, e.g. /case-studies/my-project.',
+    linkInvalid: 'Enter an http(s) address or a path starting with /.',
+    deleteTitle: 'Delete recommendation?',
+    deleteText: 'This will remove {count} recommendation(s). This cannot be undone.',
   },
   settings: {
     title: 'Settings',

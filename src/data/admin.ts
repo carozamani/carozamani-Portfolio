@@ -14,6 +14,7 @@ export const adminNav = [
   { href: '/admin/case-studies', key: 'caseStudies' },
   { href: '/admin/articles', key: 'articles' },
   { href: '/admin/podcasts', key: 'podcasts' },
+  { href: '/admin/testimonials', key: 'testimonials' },
   { href: '/admin/settings', key: 'settings' },
 ] as const;
 
