@@ -4,6 +4,7 @@ import { LazyToaster } from '@/components/shared/LazyToaster';
 import { PageScrollbar } from '@/components/shared/PageScrollbar';
 import { PageStarfield } from '@/components/shared/PageStarfield';
 import { PageTransition } from '@/components/shared/PageTransition';
+import { RELOAD_FLAG_SCRIPT } from '@/lib/transition/reloadFlag';
 import { SiteChrome } from '@/components/shared/SiteChrome';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SmoothScroll } from '@/components/shared/SmoothScroll';
@@ -94,10 +95,14 @@ export default async function RootLayout({ children }: Readonly<RootLayoutProps>
   return (
     <html
       lang={locale}
+      suppressHydrationWarning
       dir={localeDirection[locale]}
       className={`${brandFont.variable} ${persianFont.variable} ${wordmarkFont.variable}`}
     >
       <body className="relative min-h-screen w-full bg-cover bg-top bg-no-repeat">
+        {/* Runs before the black screen can be painted: a refresh is marked on <html> (see PageTransition).
+            It lives here because a <script> rendered by a client component never runs. */}
+        <script dangerouslySetInnerHTML={{ __html: RELOAD_FLAG_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

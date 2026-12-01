@@ -23,10 +23,6 @@ const CORNER_ORIGIN: Point = { x: 56, y: 44 };
 // mask over a solid colour instead
 const LOGO_MASK = 'url(/image/LogoMark.svg)';
 
-// Runs while the page is still being parsed, before the black screen can be painted: a refresh is
-// marked on <html> so the stylesheet can show the page instead of the black (see `data-nav`)
-const RELOAD_FLAG_SCRIPT = `try{var n=performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload')document.documentElement.dataset.nav='reload'}catch(e){}`;
-
 // What the black screen is waiting for: `isDone` is checked whenever the route or the language changes
 type Arrival = { isDone: () => boolean; resolve: () => void };
 
@@ -265,8 +261,6 @@ export function PageTransition() {
 
   return (
     <>
-      {/* A fixed, trusted string with no input from users or data: it has to run before first paint */}
-      <script dangerouslySetInnerHTML={{ __html: RELOAD_FLAG_SCRIPT }} />
       <canvas
         ref={canvasRef}
         className={styles.canvas}
