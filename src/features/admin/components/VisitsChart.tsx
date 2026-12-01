@@ -1,20 +1,23 @@
 'use client';
 
-import { useId, useMemo, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useMemo, useState, type PointerEvent } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/admin-ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/admin-ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/admin-ui/toggle-group';
-import { adminVisitsDaily, adminVisitsEnd } from '@/data/admin';
+import { getAdminVisits, getToken, type AdminVisits } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { format, useLocale } from '@/lib/i18n/LocaleProvider';
 
 const RANGES = [7, 14, 30] as const;
 type Range = (typeof RANGES)[number];
 
-const W = 800;
-const H = 280;
-const PAD = { top: 16, right: 16, bottom: 28, left: 44 };
+const W = 640;
+const H = 190;
+const PAD = { top: 12, right: 12, bottom: 24, left: 36 };
+
+/** Tighter than the default card so the chart stays small inside a dashboard tile. */
+const CARD_CLASS = 'gap-4 py-5';
 const PLOT_W = W - PAD.left - PAD.right;
 const PLOT_H = H - PAD.top - PAD.bottom;
 const DAY_MS = 86_400_000;
@@ -22,8 +25,9 @@ const DAY_MS = 86_400_000;
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
 const niceMax = (value: number) => {
-  const step = 10 ** Math.floor(Math.log10(value));
-  return Math.ceil(value / step / 2) * step * 2;
+  const target = Math.max(value, 4);
+  const step = 10 ** Math.floor(Math.log10(target));
+  return Math.ceil(target / step / 2) * step * 2;
 };
 
 /** Smooth path through the points using Catmull-Rom converted to cubic Béziers. */
@@ -44,6 +48,15 @@ export function VisitsChart() {
   const gradientId = useId();
   const [range, setRange] = useState<Range>(30);
   const [hover, setHover] = useState<number | null>(null);
+  const [data, setData] = useState<AdminVisits | null>(null);
+
+  useEffect(() => {
+    const token = getToken();
+    if (!token) return;
+    getAdminVisits(token)
+      .then(setData)
+      .catch(() => setData(null));
+  }, []);
 
   const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const shortDate = useMemo(
@@ -51,11 +64,29 @@ export function VisitsChart() {
     [locale],
   );
 
-  const total = adminVisitsDaily.length;
-  const current = adminVisitsDaily.slice(total - range);
-  const previous = adminVisitsDaily.slice(total - range * 2, total - range);
+  // Nothing is drawn until the real numbers arrive; no date or count is guessed on the server.
+  if (!data) {
+    return (
+      <Card className={CARD_CLASS}>
+        <CardHeader className="px-5">
+          <CardTitle className="text-muted-foreground text-sm font-medium">
+            {t.visitsTitle}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-5">
+          <div className="aspect-[640/190] w-full" aria-busy="true" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const total = data.daily.length;
+  const current = data.daily.slice(total - range);
+  const previous = data.daily.slice(total - range * 2, total - range);
   const totalNow = sum(current);
-  const change = ((totalNow - sum(previous)) / sum(previous)) * 100;
+  const previousTotal = sum(previous);
+  // no visits in the previous period means there is nothing to compare against
+  const change = previousTotal > 0 ? ((totalNow - previousTotal) / previousTotal) * 100 : null;
 
   const yMax = niceMax(Math.max(...current));
   const ticks = [0, 1, 2, 3, 4].map((i) => (yMax / 4) * i);
@@ -67,11 +98,11 @@ export function VisitsChart() {
   const area = `${line} L${x(current.length - 1)},${PAD.top + PLOT_H} L${x(0)},${PAD.top + PLOT_H} Z`;
 
   const dateAt = (i: number) =>
-    shortDate.format(new Date(Date.parse(adminVisitsEnd) - (current.length - 1 - i) * DAY_MS));
+    shortDate.format(new Date(Date.parse(data.end) - (current.length - 1 - i) * DAY_MS));
 
   const labelEvery = range === 7 ? 1 : range === 14 ? 2 : 5;
   const active = hover ?? current.length - 1;
-  const up = change >= 0;
+  const up = change === null || change >= 0;
 
   const onMove = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -80,26 +111,30 @@ export function VisitsChart() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+    <Card className={CARD_CLASS}>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 px-5">
         <div className="grid gap-1">
           <CardTitle className="text-muted-foreground text-sm font-medium">
             {t.visitsTitle}
           </CardTitle>
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="text-foreground text-3xl font-bold">{number.format(totalNow)}</span>
-            <Badge
-              variant="outline"
-              className={cn(
-                up
-                  ? 'border-emerald-500/40 text-emerald-400'
-                  : 'border-destructive/40 text-destructive',
-              )}
-            >
-              {up ? <ArrowUpRight /> : <ArrowDownRight />}
-              {number.format(Math.abs(Math.round(change * 10) / 10))}%
-            </Badge>
-            <span className="text-muted-foreground text-xs">{t.vsPrevious}</span>
+            <span className="text-foreground text-2xl font-bold">{number.format(totalNow)}</span>
+            {change !== null && (
+              <>
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    up
+                      ? 'border-emerald-500/40 text-emerald-400'
+                      : 'border-destructive/40 text-destructive',
+                  )}
+                >
+                  {up ? <ArrowUpRight /> : <ArrowDownRight />}
+                  {number.format(Math.abs(Math.round(change * 10) / 10))}%
+                </Badge>
+                <span className="text-muted-foreground text-xs">{t.vsPrevious}</span>
+              </>
+            )}
           </div>
         </div>
         <ToggleGroup
@@ -121,7 +156,7 @@ export function VisitsChart() {
           ))}
         </ToggleGroup>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-5">
         <div className="relative" dir="ltr">
           <svg
             viewBox={`0 0 ${W} ${H}`}
@@ -193,9 +228,9 @@ export function VisitsChart() {
             <circle
               cx={x(active)}
               cy={y(current[active])}
-              r="5"
+              r="4"
               className="fill-background stroke-primary"
-              strokeWidth="3"
+              strokeWidth="2.5"
             />
 
             <rect

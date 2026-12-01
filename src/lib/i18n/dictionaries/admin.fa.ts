@@ -186,6 +186,16 @@ export const adminFa: typeof adminEn = {
     detected: 'به‌صورت خودکار تشخیص داده شد',
     deleteTitle: 'اپیزود حذف شود؟',
     deleteText: '{count} اپیزود حذف می‌شود و قابل بازگشت نیست.',
+    recommended: 'اپیزودهای پیشنهادی',
+    recommendedHint:
+      'اپیزودهای دیگری را برای نمایش زیر این اپیزود انتخاب کنید. {count} اپیزود منتشرشده‌ی اول به همین ترتیب نمایش داده می‌شود و بقیه ذخیره‌اند. اگر چیزی انتخاب نکنید، سایت آخرین اپیزودها را پیشنهاد می‌دهد.',
+    recommendedSearch: 'جستجوی اپیزود برای پیشنهاد…',
+    recommendedEmpty: 'هنوز اپیزود دیگری برای پیشنهاد نیست.',
+    recommendedNoMatch: 'اپیزودی با این جستجو پیدا نشد.',
+    recommendedCount: '{selected} از {max} انتخاب شده',
+    moveUp: 'بالا بردن',
+    moveDown: 'پایین بردن',
+    removeSuggestion: 'حذف از پیشنهادها',
   },
   testimonials: {
     title: 'توصیه‌نامه‌ها',

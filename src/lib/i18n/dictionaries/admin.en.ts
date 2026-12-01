@@ -184,6 +184,16 @@ export const adminEn = {
     detected: 'Detected automatically',
     deleteTitle: 'Delete episode?',
     deleteText: 'This will remove {count} episode(s). This cannot be undone.',
+    recommended: 'Suggested episodes',
+    recommendedHint:
+      'Pick other episodes to suggest under this one. The first {count} published ones are shown, in this order; later picks are spares. If you pick none, the site suggests the latest episodes.',
+    recommendedSearch: 'Search episodes to suggest…',
+    recommendedEmpty: 'There are no other episodes to suggest yet.',
+    recommendedNoMatch: 'No episodes match your search.',
+    recommendedCount: '{selected} of {max} selected',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    removeSuggestion: 'Remove from suggestions',
   },
   testimonials: {
     title: 'Recommendations',

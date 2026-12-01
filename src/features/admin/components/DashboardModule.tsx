@@ -1,73 +1,101 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/admin-ui/card';
-import { adminStats, type AdminMessage } from '@/data/admin';
-import { getAdminMessages, getToken } from '@/lib/api';
+import { Card, CardHeader, CardTitle } from '@/components/admin-ui/card';
+import { getAdminMessages, getAdminVisits, getToken } from '@/lib/api';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
+import { caseStudiesApi } from '../lib/adminApi';
+import { DashboardGrid, DashboardTile } from './dashboard/DashboardGrid';
+import { RecentMessages } from './RecentMessages';
 import { VisitsChart } from './VisitsChart';
 
-const RECENT_MESSAGES_LIMIT = 5;
+const VISITS_WINDOW_DAYS = 30;
 
-export function DashboardModule() {
-  const { locale, dict } = useLocale();
-  const t = dict.admin;
-  const number = new Intl.NumberFormat(locale);
-  const [recentMessages, setRecentMessages] = useState<AdminMessage[]>([]);
+const STAT_KEYS = ['messages', 'unread', 'caseStudies', 'visits'] as const;
+type StatKey = (typeof STAT_KEYS)[number];
+// null = not loaded yet (or the request failed): shown as a dash instead of a made-up number
+type Stats = Record<StatKey, number | null>;
+
+const EMPTY_STATS: Stats = { messages: null, unread: null, caseStudies: null, visits: null };
+
+/** Each number comes from its own request, so one failing source doesn't blank the others. */
+function useDashboardStats(): Stats {
+  const [stats, setStats] = useState<Stats>(EMPTY_STATS);
 
   useEffect(() => {
     const token = getToken();
     if (!token) return;
+    let cancelled = false;
+    const put = (change: Partial<Stats>) => {
+      if (!cancelled) setStats((prev) => ({ ...prev, ...change }));
+    };
+
     getAdminMessages(token)
-      .then((messages) => setRecentMessages(messages.slice(0, RECENT_MESSAGES_LIMIT)))
-      .catch(() => setRecentMessages([]));
+      .then((messages) =>
+        put({
+          messages: messages.length,
+          unread: messages.filter((m) => !m.read && !m.archived).length,
+        }),
+      )
+      .catch(() => undefined);
+
+    caseStudiesApi
+      .list()
+      .then((studies) => put({ caseStudies: studies.length }))
+      .catch(() => undefined);
+
+    getAdminVisits(token)
+      .then(({ daily }) =>
+        put({ visits: daily.slice(-VISITS_WINDOW_DAYS).reduce((total, day) => total + day, 0) }),
+      )
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  return stats;
+}
+
+/**
+ * Dashboard layout. To add a chart or a box, put it in a `DashboardTile` and choose its width:
+ * `span={{ md: 6, xl: 4 }}` is half the row on tablets and a third from `xl` up (12 columns per row).
+ */
+export function DashboardModule() {
+  const { locale, dict } = useLocale();
+  const t = dict.admin;
+  const number = new Intl.NumberFormat(locale);
+  const stats = useDashboardStats();
 
   return (
     <>
       <h1 className="text-foreground text-3xl font-bold">{t.nav.dashboard}</h1>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
-        {adminStats.map(({ key, value }) => (
-          <Card
-            key={key}
-            className="aspect-square justify-center gap-1 py-2 lg:aspect-auto lg:gap-6 lg:py-6"
-          >
-            <CardHeader className="justify-items-center px-1 text-center sm:px-2 lg:justify-items-start lg:px-6 lg:text-start">
-              <CardTitle className="text-muted-foreground text-[10px] leading-tight font-medium sm:text-xs lg:text-sm">
-                {t.dashboard.stats[key]}
-              </CardTitle>
-              <div className="text-foreground text-xl font-bold sm:text-3xl">
-                {number.format(value)}
-              </div>
-            </CardHeader>
-          </Card>
-        ))}
-      </div>
 
-      <VisitsChart />
-
-      <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="border-border border-b py-4">
-          <CardTitle className="text-base">{t.dashboard.recent}</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {recentMessages.map((m) => (
-            <div
-              key={m.id}
-              className="border-border flex items-start justify-between gap-4 border-b px-6 py-3 last:border-b-0"
-            >
-              <div className="min-w-0">
-                <div className="text-foreground flex items-center gap-2 font-medium">
-                  {!m.read && <span className="bg-primary size-2 rounded-full" />}
-                  {m.name}
+      <DashboardGrid>
+        {STAT_KEYS.map((key) => (
+          <DashboardTile key={key} span={{ base: 3 }}>
+            <Card className="aspect-square justify-center gap-1 py-2 lg:aspect-auto lg:gap-6 lg:py-6">
+              <CardHeader className="justify-items-center px-1 text-center sm:px-2 lg:justify-items-start lg:px-6 lg:text-start">
+                <CardTitle className="text-muted-foreground text-[10px] leading-tight font-medium sm:text-xs lg:text-sm">
+                  {t.dashboard.stats[key]}
+                </CardTitle>
+                <div className="text-foreground text-xl font-bold sm:text-3xl">
+                  {stats[key] === null ? '—' : number.format(stats[key])}
                 </div>
-                <p className="text-muted-foreground truncate text-sm">{m.message}</p>
-              </div>
-              <span className="text-muted-foreground shrink-0 text-xs">{m.date}</span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+              </CardHeader>
+            </Card>
+          </DashboardTile>
+        ))}
+
+        <DashboardTile span={{ xl: 8 }}>
+          <VisitsChart />
+        </DashboardTile>
+
+        <DashboardTile span={{ xl: 4 }} contained>
+          <RecentMessages />
+        </DashboardTile>
+      </DashboardGrid>
     </>
   );
 }

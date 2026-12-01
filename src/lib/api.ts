@@ -195,3 +195,19 @@ export async function updateAdminMessage(
 export async function deleteAdminMessage(id: string, token: string): Promise<void> {
   await request(`/messages/${id}`, { method: 'DELETE', headers: authHeaders(token) });
 }
+
+export type AdminVisits = {
+  /** YYYY-MM-DD of the newest day in `daily`. */
+  end: string;
+  /** Visits per day, oldest first, one entry for every day (0 when nobody came). */
+  daily: number[];
+};
+
+/** Counts one visit. Failures are ignored: analytics must never get in a visitor's way. */
+export async function recordVisit(): Promise<void> {
+  await request('/visits', { method: 'POST', keepalive: true }).catch(() => undefined);
+}
+
+export async function getAdminVisits(token: string): Promise<AdminVisits> {
+  return request<AdminVisits>('/visits', { headers: authHeaders(token) });
+}

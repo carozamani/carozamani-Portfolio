@@ -8,6 +8,7 @@ import { RELOAD_FLAG_SCRIPT } from '@/lib/transition/reloadFlag';
 import { SiteChrome } from '@/components/shared/SiteChrome';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SmoothScroll } from '@/components/shared/SmoothScroll';
+import { VisitTracker } from '@/components/shared/VisitTracker';
 import { PodcastPlayerProvider } from '@/features/media/components/PodcastPlayerProvider';
 import { ContentProvider } from '@/lib/ContentProvider';
 import { getSiteContent } from '@/lib/content';
@@ -130,6 +131,7 @@ export default async function RootLayout({ children }: Readonly<RootLayoutProps>
               <SmoothScroll />
               <PageScrollbar />
               <PageTransition />
+              <VisitTracker />
             </PodcastPlayerProvider>
           </ContentProvider>
         </LocaleProvider>
