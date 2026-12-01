@@ -8,10 +8,12 @@ import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
 import { caseStudyStore, useCaseStudies } from '../lib/caseStudyStore';
 import { reportFailure } from '../lib/reportFailure';
 import { useSelection } from '../hooks/useSelection';
+import { useItemViews } from '../hooks/useItemViews';
 import { useTableState } from '../hooks/useTableState';
 import { CollectionState } from './CollectionState';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ContentList } from './ContentList';
+import { ContentOverview } from './ContentOverview';
 
 const searchKeys: (keyof AdminCaseStudy)[] = ['title', 'tag', 'year'];
 
@@ -23,6 +25,7 @@ export function CaseStudiesAdminModule() {
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
   const table = useTableState(items, { searchKeys });
   const selection = useSelection();
+  const itemViews = useItemViews('caseStudy');
 
   const canReorder = table.query === '' && table.sort === null;
   const sortDir = (key: keyof AdminCaseStudy) => (table.sort?.key === key ? table.sort.dir : null);
@@ -44,6 +47,8 @@ export function CaseStudiesAdminModule() {
     <CollectionState status={status} onRetry={caseStudyStore.retry}>
       <ContentList
         heading={cs.title}
+        viewsColumn
+        summary={<ContentOverview kind="caseStudy" />}
         newLabel={cs.new}
         onNew={() => router.push('/admin/case-studies/new')}
         searchLabel={cs.search}
@@ -64,6 +69,8 @@ export function CaseStudiesAdminModule() {
           title: c.title,
           meta: `${(c.tags ?? (c.tag ? [c.tag] : [])).join(', ')} · ${c.year ?? ''}`,
           status: c.status,
+          views: itemViews.viewsOf(c.slug),
+          popular: itemViews.isPopular(c.slug),
         }))}
         selected={selection.selected}
         onToggleSelect={selection.toggle}

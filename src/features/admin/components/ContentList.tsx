@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowDown, ArrowUp, GripVertical, Plus, Search } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp, Flame, GripVertical, Plus, Search } from 'lucide-react';
 import { Badge } from '@/components/admin-ui/badge';
 import { Button } from '@/components/admin-ui/button';
 import { Card } from '@/components/admin-ui/card';
@@ -18,16 +18,29 @@ import {
 import type { PublishStatus } from '@/types/admin';
 import { cn } from '@/lib/utils';
 import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
+import { useFormatters } from '../hooks/useFormatters';
 import { EmptyState } from './EmptyState';
 import { Pagination } from './Pagination';
 
-export type ContentRow = { id: string; title: string; meta: string; status: PublishStatus };
+export type ContentRow = {
+  id: string;
+  title: string;
+  meta: string;
+  status: PublishStatus;
+  /** Views in the last 30 days; undefined while not loaded. */
+  views?: number;
+  popular?: boolean;
+};
 
 type SortOption = { label: string; dir: 'asc' | 'desc' | null; onToggle: () => void };
 
 type Props = {
   heading: string;
   note?: string;
+  /** Shown between the heading and the search bar, e.g. an overview box for this content type. */
+  summary?: ReactNode;
+  /** Adds the views column; the rows then carry `views`. */
+  viewsColumn?: boolean;
   newLabel: string;
   onNew: () => void;
   searchLabel: string;
@@ -52,9 +65,11 @@ type Props = {
 };
 
 export function ContentList(props: Props) {
-  const { common } = useDictionary().admin;
+  const { common, dashboard } = useDictionary().admin;
+  const fmt = useFormatters();
   const { rows, selected, onReorder } = props;
   const [dragId, setDragId] = useState<string | null>(null);
+  const viewsShown = Boolean(props.viewsColumn);
 
   const ids = rows.map((r) => r.id);
   const allSelected = ids.length > 0 && ids.every((id) => selected.has(id));
@@ -68,9 +83,10 @@ export function ContentList(props: Props) {
         </Button>
       </div>
       {props.note && <p className="text-muted-foreground text-sm">{props.note}</p>}
+      {props.summary}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-52 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-72">
           <Search className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
           <Input
             type="search"
@@ -81,18 +97,20 @@ export function ContentList(props: Props) {
             onChange={(e) => props.onQuery(e.target.value)}
           />
         </div>
-        {props.sorts.map((sort) => (
-          <Button key={sort.label} variant="ghost" size="sm" onClick={sort.onToggle}>
-            {sort.label}
-            {sort.dir === 'asc' && <ArrowUp />}
-            {sort.dir === 'desc' && <ArrowDown />}
-          </Button>
-        ))}
-        {selected.size > 0 && (
-          <Button variant="destructive" size="sm" onClick={props.onDeleteSelected}>
-            {format(common.deleteSelected, { count: selected.size })}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {props.sorts.map((sort) => (
+            <Button key={sort.label} variant="ghost" size="sm" onClick={sort.onToggle}>
+              {sort.label}
+              {sort.dir === 'asc' && <ArrowUp />}
+              {sort.dir === 'desc' && <ArrowDown />}
+            </Button>
+          ))}
+          {selected.size > 0 && (
+            <Button variant="destructive" size="sm" onClick={props.onDeleteSelected}>
+              {format(common.deleteSelected, { count: selected.size })}
+            </Button>
+          )}
+        </div>
       </div>
 
       <Card className="gap-0 overflow-hidden py-0">
@@ -102,14 +120,14 @@ export function ContentList(props: Props) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-10 ps-4">
+                <TableHead className="w-10 ps-4 text-start">
                   <Checkbox
                     aria-label={common.selectPage}
                     checked={allSelected}
                     onCheckedChange={(on) => props.onSelectAll(ids, on === true)}
                   />
                 </TableHead>
-                <TableHead>
+                <TableHead className="text-start">
                   {common.title}
                   {onReorder && props.query === '' && (
                     <span className="text-muted-foreground ms-2 text-xs font-normal">
@@ -117,7 +135,8 @@ export function ContentList(props: Props) {
                     </span>
                   )}
                 </TableHead>
-                <TableHead>{common.status}</TableHead>
+                {viewsShown && <TableHead className="text-start">{dashboard.views30}</TableHead>}
+                <TableHead className="text-start">{common.status}</TableHead>
                 <TableHead className="pe-4 text-end" />
               </TableRow>
             </TableHeader>
@@ -148,9 +167,21 @@ export function ContentList(props: Props) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="text-foreground font-medium">{row.title}</div>
+                    <div className="text-foreground flex items-center gap-2 font-medium">
+                      {row.title}
+                      {row.popular && (
+                        <span title={common.popular} className="text-orange-500">
+                          <Flame className="size-4" aria-label={common.popular} />
+                        </span>
+                      )}
+                    </div>
                     <div className="text-muted-foreground text-sm">{row.meta}</div>
                   </TableCell>
+                  {viewsShown && (
+                    <TableCell className="text-foreground text-sm font-medium tabular-nums">
+                      {row.views === undefined ? '—' : fmt.number(row.views)}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <button
                       type="button"

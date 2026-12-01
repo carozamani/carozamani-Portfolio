@@ -8,10 +8,12 @@ import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
 import { articleStore, useArticles } from '../lib/articleStore';
 import { reportFailure } from '../lib/reportFailure';
 import { useSelection } from '../hooks/useSelection';
+import { useItemViews } from '../hooks/useItemViews';
 import { useTableState } from '../hooks/useTableState';
 import { CollectionState } from './CollectionState';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ContentList } from './ContentList';
+import { ContentOverview } from './ContentOverview';
 
 const searchKeys: (keyof AdminCard)[] = ['title', 'summary', 'date'];
 
@@ -23,6 +25,7 @@ export function ArticlesAdminModule() {
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
   const table = useTableState(items, { searchKeys });
   const selection = useSelection();
+  const itemViews = useItemViews('article');
 
   const sortDir = (key: keyof AdminCard) => (table.sort?.key === key ? table.sort.dir : null);
 
@@ -43,6 +46,8 @@ export function ArticlesAdminModule() {
     <CollectionState status={status} onRetry={articleStore.retry}>
       <ContentList
         heading={copy.title}
+        viewsColumn
+        summary={<ContentOverview kind="article" />}
         newLabel={copy.new}
         onNew={() => router.push('/admin/articles/new')}
         searchLabel={copy.search}
@@ -63,6 +68,8 @@ export function ArticlesAdminModule() {
           title: c.title,
           meta: `${c.date} · ${c.readTime ?? ''}`,
           status: c.status,
+          views: itemViews.viewsOf(c.id),
+          popular: itemViews.isPopular(c.id),
         }))}
         selected={selection.selected}
         onToggleSelect={selection.toggle}

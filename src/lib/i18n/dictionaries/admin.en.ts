@@ -30,6 +30,7 @@ export const adminEn = {
     published: 'Published',
     draft: 'Draft',
     status: 'Status',
+    popular: 'Most viewed',
     requestFailed: 'Something went wrong: {error}',
     loadFailed: 'Could not load content from the server.',
     retry: 'Try again',

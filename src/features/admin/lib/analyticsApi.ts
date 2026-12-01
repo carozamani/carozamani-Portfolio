@@ -1,8 +1,10 @@
 import type {
   Audience,
+  ContentKind,
   ContentViewsByKind,
   EngagementMetric,
   FunnelKey,
+  ItemViews,
   Share,
   TopContentItem,
   VisitHeatmap,
@@ -17,6 +19,8 @@ export const analyticsApi = {
   contentViews: () => adminRequest<ContentViewsByKind>('/analytics/content-views'),
   topContent: (limit = TOP_CONTENT_LIMIT) =>
     adminRequest<TopContentItem[]>(`/analytics/top-content?limit=${limit}`),
+  /** Views of each item of one content type in the last 30 days, keyed by the item's slug. */
+  itemViews: (kind: ContentKind) => adminRequest<ItemViews>(`/analytics/item-views?kind=${kind}`),
   engagement: () => adminRequest<EngagementMetric[]>('/analytics/engagement'),
   audience: (limit = TOP_COUNTRIES_LIMIT) =>
     adminRequest<Audience>(`/analytics/audience?limit=${limit}`),

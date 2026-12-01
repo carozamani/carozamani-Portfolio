@@ -13,6 +13,9 @@ export type ContentViews = {
 
 export type ContentViewsByKind = Record<ContentKind, ContentViews>;
 
+/** Views in the last 30 days per item, keyed by slug; an item nobody opened is absent. */
+export type ItemViews = Record<string, number>;
+
 export type TopContentItem = {
   id: string;
   kind: ContentKind;

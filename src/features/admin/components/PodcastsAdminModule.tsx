@@ -7,10 +7,12 @@ import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
 import { podcastStore, usePodcasts } from '../lib/podcastStore';
 import { reportFailure } from '../lib/reportFailure';
 import { useSelection } from '../hooks/useSelection';
+import { useItemViews } from '../hooks/useItemViews';
 import { useTableState } from '../hooks/useTableState';
 import { CollectionState } from './CollectionState';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ContentList } from './ContentList';
+import { ContentOverview } from './ContentOverview';
 import { PodcastEditor } from './PodcastEditor';
 
 const searchKeys: (keyof AdminCard)[] = ['title', 'summary', 'date'];
@@ -23,6 +25,7 @@ export function PodcastsAdminModule() {
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
   const table = useTableState(items, { searchKeys });
   const selection = useSelection();
+  const itemViews = useItemViews('podcast');
 
   const sortDir = (key: keyof AdminCard) => (table.sort?.key === key ? table.sort.dir : null);
 
@@ -55,6 +58,8 @@ export function PodcastsAdminModule() {
       <ContentList
         heading={copy.title}
         note={copy.siteNote}
+        viewsColumn
+        summary={<ContentOverview kind="podcast" />}
         newLabel={copy.new}
         onNew={() => setEditing('new')}
         searchLabel={copy.search}
@@ -75,6 +80,8 @@ export function PodcastsAdminModule() {
           title: c.title,
           meta: `${c.date} · ${c.duration ?? ''}`,
           status: c.status,
+          views: itemViews.viewsOf(c.id),
+          popular: itemViews.isPopular(c.id),
         }))}
         selected={selection.selected}
         onToggleSelect={selection.toggle}

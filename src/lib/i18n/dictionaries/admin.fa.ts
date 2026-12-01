@@ -32,6 +32,7 @@ export const adminFa: typeof adminEn = {
     published: 'منتشرشده',
     draft: 'پیش‌نویس',
     status: 'وضعیت',
+    popular: 'پربازدید',
     requestFailed: 'خطایی رخ داد: {error}',
     loadFailed: 'دریافت محتوا از سرور ممکن نشد.',
     retry: 'تلاش دوباره',
