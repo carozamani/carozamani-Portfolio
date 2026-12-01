@@ -65,12 +65,14 @@
   );
 }
 
-/* A column that fills the footer, so whatever sits above the footer text (the marquee) can centre itself in
-   the free space with `margin-block: auto` while the footer text stays at the bottom. */
+/* A column that fills the footer. The marquee used to live here too, sharing this space with the footer
+   text kept at the bottom; now that it is its own section above HorizonFooter, the footer text (just
+   "powered by") is centred vertically in the footer instead. */
 .content {
   position: relative;
   z-index: 2;
   display: flex;
   flex: 1;
   flex-direction: column;
+  justify-content: flex-end;
 }

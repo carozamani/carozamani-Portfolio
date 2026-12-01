@@ -6,9 +6,11 @@
   z-index: 3; /* above the footer backdrop (`.horizonFooter::before`, z-index 1) and its content layer (2) */
   direction: ltr;
   width: 100%;
-  margin-block: auto;
-  padding-block: var(--space-4, 1.5rem);
+  margin-block: 0;
+  padding-block: clamp(2.5rem, 7vh, 5rem);
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
@@ -20,12 +22,12 @@
   will-change: transform;
 }
 
-:global(html[lang='fa']) .track {
-  animation-direction: reverse;
+.marquee:active {
+  cursor: grabbing;
 }
 
-.marquee:hover .track {
-  animation-play-state: paused;
+:global(html[lang='fa']) .track {
+  animation-direction: reverse;
 }
 
 .group {

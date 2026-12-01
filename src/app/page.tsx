@@ -4,6 +4,7 @@ import { AboutMeModule } from '@/features/about-me/components/AboutMeModule';
 import { AnimatedSection } from '@/components/shared/AnimatedSection';
 import { BackToTop } from '@/components/shared/BackToTop';
 import { ContentGate } from '@/components/shared/ContentGate';
+import { FooterMarquee } from '@/components/shared/FooterMarquee';
 import { ScrollHold } from '@/components/shared/ScrollHold';
 import { dictionaries } from '@/lib/i18n/dictionaries';
 import { getLocale } from '@/lib/i18n/server';
@@ -54,7 +55,8 @@ export default async function HomePage() {
         </ScrollHold>
 
         <ContentGate section="projects">
-          <ScrollHold>
+          {/* Shorter hold than the other sections (default 230): the case-study images need less pause. */}
+          <ScrollHold hold={110}>
             <AnimatedSection id="projects" fullScreen variant="fade-up" delay={0.1} depth="sink">
               <CaseStudiesModule preview />
             </AnimatedSection>
@@ -90,6 +92,13 @@ export default async function HomePage() {
             </AnimatedSection>
           </ScrollHold>
         </ContentGate>
+
+        {/* The ticker ("From vague idea to clear product...") sits just above the contact form, on the
+            page-wide starfield, rather than down by the footer. Pinned on desktop like the sections around
+            it; the strip is short, so the pin centres it on the screen. */}
+        <ScrollHold>
+          <FooterMarquee />
+        </ScrollHold>
 
         <ScrollHold>
           <AnimatedSection
