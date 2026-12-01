@@ -174,7 +174,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <SidebarRail />
       </Sidebar>
       <SidebarInset className="min-w-0 bg-transparent">
-        <header className="border-border flex h-14 items-center gap-2 border-b px-4">
+        <header className="border-sidebar-border bg-sidebar sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4">
           <SidebarTrigger aria-label={t.menu} />
           <Separator orientation="vertical" className="h-5" />
           <nav aria-label={t.common.breadcrumb} className="text-muted-foreground text-sm">

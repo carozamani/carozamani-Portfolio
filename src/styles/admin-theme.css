@@ -21,7 +21,8 @@
   --border: var(--color-border-subtle);
   --input: var(--color-border-default);
   --ring: var(--color-brand-emphasis);
-  --sidebar: hsl(228, 100%, 4%);
+  /* sidebar and top header: dark navy leaning black */
+  --sidebar: hsl(226, 55%, 7%);
   --sidebar-foreground: var(--color-text-secondary);
   --sidebar-primary: var(--color-brand-primary);
   --sidebar-primary-foreground: var(--color-text-inverse);
@@ -31,6 +32,9 @@
   --sidebar-ring: var(--color-brand-emphasis);
 
   --admin-radius: 0.75rem;
+
+  /* boxes (cards) over the black main area: very dark navy */
+  --admin-card-bg: hsl(226, 55%, 4.5%);
 
   --admin-glass-gradient: linear-gradient(
     45deg,
@@ -44,21 +48,16 @@
   );
 }
 
-/* page backdrop: the site's black canvas with a soft blue glow from the top */
+/* page backdrop: plain black main area */
 .admin-canvas {
-  background-color: var(--color-page-bg);
-  background-image: radial-gradient(
-    ellipse 80% 45% at 50% -8%,
-    hsla(226, 100%, 50%, 0.2),
-    transparent 70%
-  );
-  background-attachment: fixed;
+  background-color: #000;
+  background-image: none;
   color: var(--color-text-primary);
 }
 
-/* content cards: flat, transparent over the black canvas, hairline neutral border */
+/* content cards: very dark navy over the black canvas, hairline neutral border */
 .admin-glass {
-  background: transparent;
+  background: var(--admin-card-bg);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--admin-radius);
 }

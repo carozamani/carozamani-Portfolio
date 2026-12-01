@@ -11,8 +11,9 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: 'bg-transparent',
+        // No border: the selected tab is told apart by its fill (and the glow outside a group).
         outline:
-          'border border-(--color-border-default) bg-black/30 hover:bg-muted hover:text-accent-foreground data-[state=on]:border-(--color-hero-ring) data-[state=on]:shadow-(--shadow-glow-sm)',
+          'bg-black/30 hover:bg-muted hover:text-accent-foreground data-[state=on]:shadow-(--shadow-glow-sm)',
       },
       size: {
         default: 'h-9 min-w-9 px-2',
