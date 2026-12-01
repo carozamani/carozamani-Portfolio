@@ -17,14 +17,16 @@
 
 .sidebar {
   grid-area: sidebar;
+  /* Sticks just under the fixed header. It used to be centred with top: 50dvh + translateY(-50%), but a
+     sticky box cannot leave its container: with short text the container is short, the 50dvh offset
+     was ignored and only the -50% shift applied, which threw the cover up over the header. */
   position: sticky;
-  top: 50dvh;
-  transform: translateY(-50%);
+  top: 7rem;
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 8rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
