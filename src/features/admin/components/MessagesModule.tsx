@@ -5,14 +5,14 @@ import { ChevronDown, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/admin-ui/badge';
 import { Button } from '@/components/admin-ui/button';
-import { Card } from '@/components/admin-ui/card';
+import { Card, CardHeader, CardTitle } from '@/components/admin-ui/card';
 import { Checkbox } from '@/components/admin-ui/checkbox';
 import { Input } from '@/components/admin-ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/admin-ui/toggle-group';
 import type { AdminMessage } from '@/data/admin';
 import { deleteAdminMessage, getAdminMessages, getToken, updateAdminMessage } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import { format, useDictionary } from '@/lib/i18n/LocaleProvider';
+import { format, useDictionary, useLocale } from '@/lib/i18n/LocaleProvider';
 import { useSelection } from '../hooks/useSelection';
 import { useTableState } from '../hooks/useTableState';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -26,6 +26,7 @@ const filters: Filter[] = ['all', 'unread', 'archived'];
 
 export function MessagesModule() {
   const t = useDictionary().admin;
+  const { locale } = useLocale();
   const m18n = t.messages;
   const filterLabels: Record<Filter, string> = {
     all: m18n.filterAll,
@@ -33,6 +34,8 @@ export function MessagesModule() {
     archived: m18n.filterArchived,
   };
   const [messages, setMessages] = useState<AdminMessage[]>([]);
+  // false until the first request answered: the counts show a dash instead of a made-up 0
+  const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
@@ -42,7 +45,10 @@ export function MessagesModule() {
     const token = getToken();
     if (!token) return;
     getAdminMessages(token)
-      .then(setMessages)
+      .then((list) => {
+        setMessages(list);
+        setLoaded(true);
+      })
       .catch(() => toast.error(m18n.loadError));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -53,6 +59,12 @@ export function MessagesModule() {
   const table = useTableState(scoped, { searchKeys });
   const pageIds = table.pageItems.map((m) => m.id);
   const unreadCount = messages.filter((m) => !m.read && !m.archived).length;
+
+  const stats = [
+    { key: 'messages', value: messages.length },
+    { key: 'unread', value: unreadCount },
+  ] as const;
+  const number = new Intl.NumberFormat(locale);
 
   const patch = (ids: string[], change: Partial<Pick<AdminMessage, 'read' | 'archived'>>) => {
     setMessages((prev) => prev.map((m) => (ids.includes(m.id) ? { ...m, ...change } : m)));
@@ -114,8 +126,23 @@ export function MessagesModule() {
         </ToggleGroup>
       </div>
 
+      <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:gap-4">
+        {stats.map(({ key, value }) => (
+          <Card key={key} className="gap-1 py-4">
+            <CardHeader className="px-5">
+              <CardTitle className="text-muted-foreground text-sm font-medium">
+                {t.dashboard.stats[key]}
+              </CardTitle>
+              <div className="text-foreground text-3xl font-bold">
+                {loaded ? number.format(value) : '—'}
+              </div>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-52 flex-1">
+        <div className="relative w-full sm:w-72">
           <Search className="text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2" />
           <Input
             type="search"
